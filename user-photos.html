@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <title>ألبوم صوري • العربيون</title>
+  <style>.arb-alb-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }</style>
+</head>
+<body>
+  <div class="arb-shell">
+    <div id="arb-header"></div>
+    <div id="albWrap" class="hidden">
+      <div class="arb-card">
+        <div class="arb-section-head">
+          <span><i class="fa-solid fa-photo-film"></i> ألبوم صوري (<span id="aCnt">0</span>)</span>
+          <a href="photos.html" class="arb-btn arb-btn-gold" style="padding:6px 11px; font-size:11.5px;"><i class="fa-solid fa-plus"></i> رفع صورة</a>
+        </div>
+        <div id="albGrid" class="arb-alb-grid"></div>
+      </div>
+    </div>
+    <div id="arb-footer"></div>
+  </div>
+  <script type="module">
+    import ArabiyoonCore from "./core.js";
+    const { ref, remove, onValue } = ArabiyoonCore.dbRefs;
+    const esc = (s) => ArabiyoonCore.escapeHtml(s);
+
+    ArabiyoonCore.init({
+      pageType: "app", activePage: "photos",
+      onReady: () => {
+        document.getElementById("albWrap").classList.remove("hidden");
+        const targetUid = new URLSearchParams(window.location.search).get("uid") || ArabiyoonCore.currentUser.uid;
+        onValue(ref(ArabiyoonCore.db, "gallery"), (s) => {
+          const arr = [];
+          if (s.exists()) s.forEach((c) => { const v = c.val(); if (v && v.authorUid === targetUid) arr.push({ id: c.key, ...v }); });
+          document.getElementById("aCnt").innerText = arr.length;
+          document.getElementById("albGrid").innerHTML = arr.length ? arr.map((g) => `
+            <div style="background:var(--arb-surface-soft); border-radius:13px; padding:7px; border:1px solid var(--arb-border-subtle);">
+              <a href="upload-photo.html?id=${g.id}"><img src="${g.imageUrl}" style="width:100%; height:135px; object-fit:cover; border-radius:10px; display:block;"></a>
+              <div class="arb-row-between" style="margin-top:6px;">
+                <span style="font-size:11.5px; font-weight:800; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${esc(g.title || "صورة")}</span>
+                ${(g.authorUid === ArabiyoonCore.currentUser.uid || ArabiyoonCore.isStaff()) ? `<button type="button" class="arb-icon-btn" style="width:28px; height:28px; color:var(--arb-crimson);" onclick="delP('${g.id}')"><i class="fa-solid fa-trash" style="font-size:11px;"></i></button>` : ""}
+              </div>
+            </div>`).join("") : `<div class="arb-info-note" style="grid-column:span 2;">لا توجد صور في هذا الألبوم بعد</div>`;
+        });
+      }
+    });
+    window.delP = async (id) => { if (confirm("حذف الصورة؟")) await remove(ref(ArabiyoonCore.db, "gallery/" + id)); };
+  </script>
+</body>
+</html>

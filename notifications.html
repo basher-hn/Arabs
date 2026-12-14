@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <title>الإشعارات • العربيون</title>
+</head>
+<body>
+  <div class="arb-shell">
+    <div id="arb-header"></div>
+    <div id="nWrap" class="arb-card hidden">
+      <div class="arb-section-head">
+        <span><i class="fa-solid fa-bell" style="margin-left:6px;"></i> الإشعارات والتنبيهات</span>
+        <button type="button" class="arb-btn arb-btn-danger" style="padding:5px 11px; font-size:11px;" onclick="clearNotifs()"><i class="fa-solid fa-trash"></i> مسح الكل</button>
+      </div>
+      <div id="nList"><div class="arb-info-note">جاري التحميل...</div></div>
+    </div>
+    <div id="arb-footer"></div>
+  </div>
+  <script type="module">
+    import ArabiyoonCore from "./core.js";
+    const { ref, update, remove, onValue } = ArabiyoonCore.dbRefs;
+    const esc = (s) => ArabiyoonCore.escapeHtml(s);
+
+    ArabiyoonCore.init({
+      pageType: "app", activePage: "notifications",
+      onReady: () => {
+        document.getElementById("nWrap").classList.remove("hidden");
+        const uid = ArabiyoonCore.currentUser.uid;
+        onValue(ref(ArabiyoonCore.db, "notifications/" + uid), (snap) => {
+          const box = document.getElementById("nList");
+          if (!snap.exists()) { box.innerHTML = `<div class="arb-info-note">لا توجد إشعارات حالياً</div>`; return; }
+          const arr = [], reads = {};
+          snap.forEach((c) => { const v = c.val(); if (v) { arr.push(v); if (!v.read) reads[`notifications/${uid}/${c.key}/read`] = true; } });
+          if (Object.keys(reads).length) update(ref(ArabiyoonCore.db), reads);
+          arr.sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0));
+          box.innerHTML = arr.map((n) => `
+            <a href="${esc(n.linkUrl || 'index.html')}" style="display:block; text-decoration:none; padding:11px; margin:8px 0; border-radius:13px; background:var(--arb-surface-soft); border:1px solid var(--arb-border-subtle); border-right:4px solid ${n.color || 'var(--arb-gold)'};">
+              <div style="font-size:13px; font-weight:800;"><i class="fa-solid ${n.icon || 'fa-bell'}" style="color:${n.color || 'var(--arb-gold)'}; margin-left:7px;"></i>${esc(n.text)}</div>
+              <div style="font-size:10.5px; color:var(--arb-text-muted); margin-top:4px;">${ArabiyoonCore.formatRelativeTime(n.timestamp)}</div>
+            </a>`).join("");
+        });
+      }
+    });
+    window.clearNotifs = async () => { if (confirm("مسح جميع الإشعارات؟")) { await remove(ref(ArabiyoonCore.db, "notifications/" + ArabiyoonCore.currentUser.uid)); ArabiyoonCore.showToast("تم المسح ✓"); } };
+  </script>
+</body>
+</html>

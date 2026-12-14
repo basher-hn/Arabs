@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <title>تسجيل الدخول • العربيون</title>
+  <style>
+    .arb-auth-card { text-align: center; padding: 20px 16px; }
+    .arb-google-btn {
+      display: flex; align-items: center; justify-content: center; gap: 10px; width: 100%;
+      padding: 12px 14px; border-radius: 14px; border: 1px solid var(--arb-gold);
+      background: linear-gradient(135deg, rgba(245,208,97,0.16), rgba(17,24,39,0.9));
+      color: var(--arb-text); font-size: 14.5px; font-weight: 900; cursor: pointer; margin: 12px 0;
+      box-shadow: 0 8px 22px rgba(0,0,0,0.3);
+    }
+    .arb-google-btn:active { transform: scale(0.98); }
+    .arb-divider { display: flex; align-items: center; gap: 10px; margin: 14px 0; color: var(--arb-text-muted); font-size: 12px; font-weight: 700; }
+    .arb-divider::before, .arb-divider::after { content: ""; flex: 1; height: 1px; background: var(--arb-border-subtle); }
+    .arb-trust-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin: 12px 0; }
+    .arb-trust-pill { background: var(--arb-surface-soft); border: 1px solid var(--arb-border-subtle); border-radius: 11px; padding: 8px 4px; font-size: 11px; font-weight: 800; color: var(--arb-gold); }
+  </style>
+</head>
+<body>
+  <div class="arb-shell">
+    <div id="arb-header"></div>
+    <div class="arb-card arb-auth-card">
+      <div style="font-size:19px; font-weight:900; color:var(--arb-gold);">أهلاً بك في ديوان العربيون</div>
+      <div style="font-size:12.5px; color:var(--arb-text-muted); margin-top:4px; font-weight:700;">سجّل دخولك بسرعة وأمان للانضمام إلى المجتمع</div>
+
+      <button type="button" id="googleBtn" class="arb-google-btn" onclick="doGoogleLogin()">
+        <svg viewBox="0 0 24 24" width="20" height="20">
+          <path fill="#4285F4" d="M23.49 12.27c0-.79-.07-1.54-.2-2.27H12v4.3h6.44c-.28 1.49-1.12 2.75-2.38 3.6v2.98h3.85c2.25-2.07 3.58-5.12 3.58-8.61z"/>
+          <path fill="#34A853" d="M12 24c3.24 0 5.95-1.07 7.93-2.91l-3.85-2.98c-1.07.72-2.44 1.15-4.08 1.15-3.14 0-5.8-2.12-6.75-4.97H1.27v3.08C3.24 21.29 7.31 24 12 24z"/>
+          <path fill="#FBBC05" d="M5.25 14.29c-.24-.72-.38-1.49-.38-2.29s.14-1.57.38-2.29V6.63H1.27C.46 8.24 0 10.07 0 12s.46 3.76 1.27 5.37l3.98-3.08z"/>
+          <path fill="#EA4335" d="M12 4.75c1.76 0 3.34.61 4.58 1.8l3.44-3.44C17.95 1.19 15.24 0 12 0 7.31 0 3.24 2.71 1.27 6.63l3.98 3.08C6.2 6.87 8.86 4.75 12 4.75z"/>
+        </svg>
+        <span>المتابعة بحساب Google</span>
+      </button>
+
+      <div class="arb-trust-grid">
+        <div class="arb-trust-pill"><i class="fa-solid fa-shield-halved"></i> حماية فائقة</div>
+        <div class="arb-trust-pill"><i class="fa-solid fa-bolt"></i> دخول فوري</div>
+        <div class="arb-trust-pill"><i class="fa-solid fa-crown"></i> مزايا VIP</div>
+      </div>
+
+      <div id="authStatus" class="arb-info-note hidden" style="margin:10px 0; color:var(--arb-gold);"></div>
+
+      <div class="arb-divider">أو الدخول بالبريد الإلكتروني</div>
+
+      <div style="text-align:right;">
+        <input type="email" id="loginEmail" class="arb-input" placeholder="البريد الإلكتروني..." onkeydown="if(event.key==='Enter')doEmailLogin()">
+        <input type="password" id="loginPass" class="arb-input" placeholder="كلمة المرور..." onkeydown="if(event.key==='Enter')doEmailLogin()">
+        <div style="text-align:left; margin:4px 0 10px 0;">
+          <a href="javascript:void(0)" onclick="recoverPass()" style="font-size:11.5px; color:var(--arb-gold); text-decoration:none; font-weight:800;">نسيت كلمة المرور؟</a>
+        </div>
+        <button type="button" id="loginBtn" class="arb-btn arb-btn-gold arb-btn-full" onclick="doEmailLogin()">
+          <i class="fa-solid fa-right-to-bracket"></i> دخول لحسابي
+        </button>
+      </div>
+
+      <div style="margin-top:14px; font-size:12.5px; color:var(--arb-text-muted); font-weight:700;">
+        ليس لديك حساب بعد؟ <a href="sign-up.html" style="color:var(--arb-gold); font-weight:900; text-decoration:none;">أنشئ حساباً جديداً ←</a>
+      </div>
+    </div>
+    <div id="arb-footer"></div>
+  </div>
+  <script type="module">
+    import ArabiyoonCore from "./core.js";
+    ArabiyoonCore.init({ pageType: "auth" });
+    const showSt = (t) => { const e = document.getElementById("authStatus"); e.innerText = t; e.classList.remove("hidden"); };
+    window.doGoogleLogin = async () => {
+      document.getElementById("googleBtn").disabled = true;
+      showSt("جاري الاتصال بحساب Google...");
+      try { await ArabiyoonCore.loginWithGoogle(); }
+      catch (e) { document.getElementById("googleBtn").disabled = false; showSt("تعذر الدخول عبر Google، تأكد من استخدام متصفح Chrome أو Safari"); }
+    };
+    window.doEmailLogin = async () => {
+      const em = document.getElementById("loginEmail").value.trim();
+      const pw = document.getElementById("loginPass").value;
+      if (!em || !pw) return showSt("يرجى إدخال البريد الإلكتروني وكلمة المرور");
+      document.getElementById("loginBtn").disabled = true;
+      showSt("جاري التحقق من الحساب...");
+      try { await ArabiyoonCore.login(em, pw); }
+      catch (e) { document.getElementById("loginBtn").disabled = false; showSt("البريد الإلكتروني أو كلمة المرور غير صحيحة"); }
+    };
+    window.recoverPass = async () => {
+      const em = document.getElementById("loginEmail").value.trim();
+      if (!em) return showSt("اكتب بريدك الإلكتروني أعلاه أولاً");
+      try { await ArabiyoonCore.authHelpers.sendPasswordResetEmail(ArabiyoonCore.auth, em); showSt("تم إرسال رابط استعادة كلمة المرور إلى بريدك ✓"); }
+      catch (e) { showSt("تعذر الإرسال، تأكد من صحة البريد الإلكتروني"); }
+    };
+  </script>
+</body>
+</html>

@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <title>عرض الموضوع • العربيون</title>
+  <style>
+    .arb-bb-body { background: var(--arb-surface-soft); border: 1px solid var(--arb-border-subtle); border-radius: 14px; padding: 12px; margin: 10px 0; font-size: 14px; line-height: 1.8; word-wrap: break-word; }
+    .arb-bb-body img { max-width: 100%; border-radius: 12px; margin: 8px 0; display: block; cursor: pointer; }
+    .arb-quote { background: rgba(245,208,97,0.1); border-right: 3px solid var(--arb-gold); border-radius: 9px; padding: 8px 10px; margin: 6px 0; font-size: 12px; color: var(--arb-text-muted); }
+  </style>
+</head>
+<body>
+  <div class="arb-shell">
+    <div id="arb-header"></div>
+    <div id="tWrap" class="hidden">
+      <div id="topicCard"></div>
+
+      <div class="arb-card">
+        <div class="arb-section-head"><span><i class="fa-solid fa-reply"></i> إضافة رد</span></div>
+        <textarea id="repArea" class="arb-textarea" placeholder="اكتب ردك على الموضوع..."></textarea>
+        <button type="button" id="repBtn" class="arb-btn arb-btn-gold arb-btn-full" onclick="sendReply()"><i class="fa-solid fa-paper-plane"></i> نشر الرد</button>
+      </div>
+
+      <div class="arb-card">
+        <div class="arb-section-head"><span><i class="fa-solid fa-comments"></i> الردود (<span id="repCnt">0</span>)</span></div>
+        <div id="repsHost"></div>
+      </div>
+    </div>
+    <div id="arb-footer"></div>
+  </div>
+  <script type="module">
+    import ArabiyoonCore from "./core.js";
+    const { ref, set, push, get, update, remove, onValue } = ArabiyoonCore.dbRefs;
+    const esc = (s) => ArabiyoonCore.escapeHtml(s);
+    const topicId = new URLSearchParams(window.location.search).get("id");
+    if (!topicId) window.location.replace("forum.html");
+
+    let usersMap = {}, tData = null, reps = [];
+
+    function parseBB(str) {
+      return esc(str)
+        .replace(/\[quote\]([\s\S]*?)\[\/quote\]/gi, "<div class='arb-quote'>$1</div>")
+        .replace(/\[b\]([\s\S]*?)\[\/b\]/gi, "<strong style='color:var(--arb-gold);'>$1</strong>")
+        .replace(/\[i\]([\s\S]*?)\[\/i\]/gi, "<i>$1</i>")
+        .replace(/\[center\]([\s\S]*?)\[\/center\]/gi, "<div style='text-align:center;'>$1</div>")
+        .replace(/\[img\](https?:\/\/[^\s\]\"'<>]+)\[\/img\]/gi, "<img src='$1' onclick='zoomTImg(this)'>")
+        .replace(/\n/g, "<br>");
+    }
+    window.zoomTImg = (el) => { el.classList.toggle("arb-zoom-img"); document.body.style.overflow = el.classList.contains("arb-zoom-img") ? "hidden" : "auto"; };
+
+    ArabiyoonCore.init({
+      pageType: "app", activePage: "forums",
+      onReady: async () => {
+        document.getElementById("tWrap").classList.remove("hidden");
+        const vs = await get(ref(ArabiyoonCore.db, `topics/${topicId}/views`));
+        await update(ref(ArabiyoonCore.db, "topics/" + topicId), { views: (vs.exists() ? Number(vs.val()) : 0) + 1 });
+
+        onValue(ref(ArabiyoonCore.db, "users"), (s) => { usersMap = s.val() || {}; if (tData) drawTopic(); if (reps.length) drawReps(); });
+        onValue(ref(ArabiyoonCore.db, "topics/" + topicId), (s) => {
+          if (!s.exists()) { document.getElementById("topicCard").innerHTML = `<div class="arb-card arb-info-note">الموضوع غير موجود</div>`; return; }
+          tData = s.val(); drawTopic();
+          const rObj = tData.replies || {};
+          reps = Object.keys(rObj).map((k) => ({ key: k, ...rObj[k] })).sort((a, b) => (a.timestamp || 0) - (b.timestamp || 0));
+          document.getElementById("repCnt").innerText = reps.length;
+          drawReps();
+        });
+      }
+    });
+
+    function drawTopic() {
+      const live = usersMap[tData.authorUid] || {};
+      const myUid = ArabiyoonCore.currentUser.uid, isOwn = tData.authorUid === myUid;
+      const likes = tData.likes || {}, lCnt = Object.keys(likes).length, liked = !!likes[myUid];
+      document.getElementById("topicCard").innerHTML = `
+        <div class="arb-card ${ArabiyoonCore.getVipCardClass(live)}">
+          <div class="arb-section-head">
+            <span>${esc(tData.title)}</span>
+            <div class="arb-flex">
+              ${(isOwn || ArabiyoonCore.isAdmin()) ? `<a href="edit-topic.html?id=${topicId}" class="arb-icon-btn"><i class="fa-solid fa-pen"></i></a>` : ""}
+              ${(isOwn || ArabiyoonCore.isStaff()) ? `<button type="button" class="arb-icon-btn" style="color:var(--arb-crimson);" onclick="delT()"><i class="fa-solid fa-trash"></i></button>` : ""}
+            </div>
+          </div>
+          <div class="arb-flex">
+            <a href="profile.html?uid=${tData.authorUid}" class="arb-av-frame ${ArabiyoonCore.getVipFrameClass(live)}">
+              ${ArabiyoonCore.renderVipCrown(live)}
+              <img src="${live.avatar || tData.authorAvatar || ArabiyoonCore.DEFAULT_AVATAR}">
+            </a>
+            <div>
+              <a href="profile.html?uid=${tData.authorUid}" style="font-size:14px; font-weight:900; text-decoration:none; ${ArabiyoonCore.getCustomNameStyle(live)}">${esc(live.name || tData.authorName || "عضو")}</a> ${ArabiyoonCore.renderVipBadge(live)}
+              <div style="font-size:11px; color:var(--arb-text-muted);">${ArabiyoonCore.formatTime(tData.timestamp)} • ${tData.views || 0} مشاهدة</div>
+            </div>
+          </div>
+          <div class="arb-bb-body">${parseBB(tData.content || "")}</div>
+          <div class="arb-flex">
+            <button type="button" class="arb-btn ${liked?'arb-btn-gold':'arb-btn-ghost'}" style="flex:1;" onclick="likeT()"><i class="fa-solid fa-heart"></i> إعجاب (${lCnt})</button>
+            <button type="button" class="arb-btn arb-btn-ghost" style="flex:1;" onclick="quoteT()"><i class="fa-solid fa-quote-right"></i> اقتباس</button>
+          </div>
+        </div>`;
+    }
+
+    function drawReps() {
+      const box = document.getElementById("repsHost");
+      if (!reps.length) { box.innerHTML = `<div class="arb-info-note">لا توجد ردود بعد</div>`; return; }
+      const myUid = ArabiyoonCore.currentUser.uid, canMod = ArabiyoonCore.isStaff();
+      box.innerHTML = reps.map((r) => {
+        const live = usersMap[r.authorUid] || {};
+        return `
+          <div style="padding:10px; margin:8px 0; border-radius:13px; background:var(--arb-surface-soft); border:1px solid var(--arb-border-subtle);" class="${ArabiyoonCore.getVipCardClass(live)}">
+            <div class="arb-row-between">
+              <div class="arb-flex">
+                <a href="profile.html?uid=${r.authorUid}" class="arb-av-frame ${ArabiyoonCore.getVipFrameClass(live)}" style="width:36px; height:36px;"><img src="${live.avatar || r.authorAvatar || ArabiyoonCore.DEFAULT_AVATAR}"></a>
+                <div>
+                  <a href="profile.html?uid=${r.authorUid}" style="font-size:13px; font-weight:900; text-decoration:none; ${ArabiyoonCore.getCustomNameStyle(live)}">${esc(live.name || r.authorName || "عضو")}</a> ${ArabiyoonCore.renderVipBadge(live)}
+                  <div style="font-size:10px; color:var(--arb-text-muted);">${ArabiyoonCore.formatRelativeTime(r.timestamp)}</div>
+                </div>
+              </div>
+              ${(r.authorUid===myUid || canMod) ? `<button type="button" class="arb-icon-btn" style="color:var(--arb-crimson);" onclick="delRep('${r.key}')"><i class="fa-solid fa-trash"></i></button>` : ""}
+            </div>
+            <div class="arb-bb-body" style="margin:8px 0 0 0;">${parseBB(r.text || "")}</div>
+          </div>`;
+      }).join("");
+    }
+
+    window.likeT = async () => {
+      const r = ref(ArabiyoonCore.db, `topics/${topicId}/likes/${ArabiyoonCore.currentUser.uid}`);
+      const s = await get(r);
+      if (s.exists()) await remove(r);
+      else { await set(r, true); await ArabiyoonCore.sendNotification(tData.authorUid, "like", `أعجب ${ArabiyoonCore.userProfile.name} بموضوعك`, `topic.html?id=${topicId}`); }
+    };
+    window.quoteT = () => { const a = document.getElementById("repArea"); a.value += `[quote]${tData.authorName}: ${(tData.content || "").substring(0, 80)}[/quote]\n`; a.focus(); };
+    window.delT = async () => { if (confirm("حذف الموضوع؟")) { await remove(ref(ArabiyoonCore.db, "topics/" + topicId)); window.location.replace("forum.html"); } };
+    window.delRep = async (k) => { if (confirm("حذف الرد؟")) await remove(ref(ArabiyoonCore.db, `topics/${topicId}/replies/${k}`)); };
+    window.sendReply = async () => {
+      const inp = document.getElementById("repArea"), txt = inp.value.trim(); if (!txt) return;
+      const rRef = push(ref(ArabiyoonCore.db, `topics/${topicId}/replies`));
+      await set(rRef, { id: rRef.key, authorUid: ArabiyoonCore.currentUser.uid, authorName: ArabiyoonCore.userProfile.name, authorAvatar: ArabiyoonCore.userProfile.avatar, text: txt, timestamp: Date.now() });
+      inp.value = "";
+      await ArabiyoonCore.addPoints(8);
+      await ArabiyoonCore.sendNotification(tData.authorUid, "reply", `رد ${ArabiyoonCore.userProfile.name} على موضوعك`, `topic.html?id=${topicId}`);
+    };
+  </script>
+</body>
+</html>

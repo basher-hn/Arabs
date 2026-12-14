@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <title>غرفة الدردشة العامة • العربيون</title>
+  <style>
+    .arb-chat-stage { height: 420px; overflow-y: auto; -webkit-overflow-scrolling: touch; padding: 8px; border-radius: 14px; background: var(--arb-input-bg); border: 1px solid var(--arb-border-subtle); }
+    .arb-msg-item { max-width: 88%; margin: 8px 0; padding: 10px 12px; border-radius: 15px; background: var(--arb-surface-2); border: 1px solid var(--arb-border-subtle); }
+    .arb-msg-item.mine { margin-right: auto; background: linear-gradient(135deg, rgba(245,208,97,0.16), rgba(17,24,39,0.92)); border-color: var(--arb-gold); }
+    .arb-quote-bar { background: rgba(245,208,97,0.1); border-right: 3px solid var(--arb-gold); border-radius: 9px; padding: 6px 9px; margin: 6px 0; font-size: 11.5px; color: var(--arb-text-muted); }
+    .arb-chat-compose { display: flex; align-items: center; gap: 6px; margin-top: 10px; }
+    .arb-chat-compose input { flex: 1; margin: 0; }
+    .arb-mini-act { background: transparent; border: none; color: var(--arb-text-muted); font-size: 11.5px; font-weight: 800; cursor: pointer; padding: 3px 6px; }
+  </style>
+</head>
+<body>
+  <div class="arb-shell">
+    <div id="arb-header"></div>
+    <div id="chatWrap" class="hidden">
+      <div class="arb-card">
+        <div class="arb-section-head">
+          <span><i class="fa-solid fa-comments" style="margin-left:6px;"></i> ديوان الدردشة العامة</span>
+          <span id="chatOnCnt" style="font-size:11.5px; color:#10b981;">0 متصل</span>
+        </div>
+
+        <div id="chatStream" class="arb-chat-stage">
+          <div class="arb-info-note">جاري تحميل الرسائل...</div>
+        </div>
+
+        <div id="replyBar" class="arb-quote-bar hidden arb-row-between">
+          <span id="replyLbl"></span>
+          <button type="button" class="arb-mini-act" style="color:var(--arb-crimson);" onclick="clearRep()"><i class="fa-solid fa-xmark"></i></button>
+        </div>
+
+        <input type="file" id="chatImgFile" accept="image/*" class="hidden" onchange="sendChatImg()">
+        <div class="arb-chat-compose">
+          <button type="button" class="arb-icon-btn" onclick="document.getElementById('chatImgFile').click()" title="إرفاق صورة"><i class="fa-solid fa-camera"></i></button>
+          <input type="text" id="chatInp" class="arb-input" placeholder="اكتب رسالتك في الديوان..." onkeydown="if(event.key==='Enter')sendChat()">
+          <button type="button" id="chatSendBtn" class="arb-btn arb-btn-gold" onclick="sendChat()"><i class="fa-solid fa-paper-plane"></i></button>
+        </div>
+      </div>
+    </div>
+    <div id="arb-footer"></div>
+  </div>
+  <script type="module">
+    import ArabiyoonCore from "./core.js";
+    const { ref, push, set, get, remove, onValue } = ArabiyoonCore.dbRefs;
+    const esc = (s) => ArabiyoonCore.escapeHtml(s);
+    let usersMap = {}, msgs = [], repCtx = null;
+
+    ArabiyoonCore.init({
+      pageType: "app", activePage: "chat",
+      onReady: () => {
+        document.getElementById("chatWrap").classList.remove("hidden");
+        onValue(ref(ArabiyoonCore.db, "users"), (s) => { usersMap = s.val() || {}; if (msgs.length) drawChat(false); });
+        onValue(ref(ArabiyoonCore.db, "online"), (s) => { document.getElementById("chatOnCnt").innerText = `${s.exists() ? Object.keys(s.val()).length : 0} متصل`; });
+        onValue(ref(ArabiyoonCore.db, "publicChat"), (s) => {
+          msgs = [];
+          if (s.exists()) s.forEach((c) => { const v = c.val(); if (v) msgs.push({ id: c.key, ...v }); });
+          msgs.sort((a, b) => (a.timestamp || 0) - (b.timestamp || 0));
+          drawChat(true);
+        });
+      }
+    });
+
+    window.setRep = (author, txt) => { repCtx = { author, txt }; document.getElementById("replyLbl").innerText = `رد على ${author}: ${txt}`; document.getElementById("replyBar").classList.remove("hidden"); document.getElementById("chatInp").focus(); };
+    window.clearRep = () => { repCtx = null; document.getElementById("replyBar").classList.add("hidden"); };
+    window.zoomChatImg = (el) => { el.classList.toggle("arb-zoom-img"); document.body.style.overflow = el.classList.contains("arb-zoom-img") ? "hidden" : "auto"; };
+
+    window.sendChatImg = async () => {
+      const f = document.getElementById("chatImgFile").files[0]; if (!f) return;
+      ArabiyoonCore.showToast("جاري رفع الصورة...");
+      try {
+        const url = await ArabiyoonCore.uploadImage(f);
+        await pushMsg("", url);
+      } catch (e) { ArabiyoonCore.showToast("فشل رفع الصورة"); }
+      document.getElementById("chatImgFile").value = "";
+    };
+
+    async function pushMsg(text, imageUrl) {
+      const mRef = push(ref(ArabiyoonCore.db, "publicChat"));
+      await set(mRef, {
+        id: mRef.key, authorUid: ArabiyoonCore.currentUser.uid,
+        authorName: ArabiyoonCore.userProfile.name, authorAvatar: ArabiyoonCore.userProfile.avatar,
+        authorRank: ArabiyoonCore.userProfile.rank || "عضو",
+        text, imageUrl: imageUrl || "",
+        replyToAuthor: repCtx ? repCtx.author : "", replyToText: repCtx ? repCtx.txt : "",
+        timestamp: Date.now()
+      });
+      await ArabiyoonCore.addPoints(2);
+      clearRep();
+    }
+
+    window.sendChat = async () => {
+      const inp = document.getElementById("chatInp"); const txt = inp.value.trim(); if (!txt) return;
+      inp.value = "";
+      await pushMsg(txt, "");
+    };
+
+    window.likeChat = async (id) => {
+      const lRef = ref(ArabiyoonCore.db, `publicChat/${id}/likes/${ArabiyoonCore.currentUser.uid}`);
+      const s = await get(lRef);
+      if (s.exists()) await remove(lRef); else await set(lRef, true);
+    };
+    window.delChat = async (id) => { if (confirm("حذف الرسالة؟")) await remove(ref(ArabiyoonCore.db, "publicChat/" + id)); };
+
+    function drawChat(scroll) {
+      const box = document.getElementById("chatStream");
+      if (!msgs.length) { box.innerHTML = `<div class="arb-info-note">ابدأ الحديث بإلقاء التحية على الأعضاء!</div>`; return; }
+      const myUid = ArabiyoonCore.currentUser.uid, canMod = ArabiyoonCore.isStaff();
+      box.innerHTML = msgs.slice(-80).map((m) => {
+        const live = usersMap[m.authorUid] || {};
+        const name = live.name || m.authorName || "عضو";
+        const av = live.avatar || m.authorAvatar || ArabiyoonCore.DEFAULT_AVATAR;
+        const isMine = m.authorUid === myUid;
+        const lCnt = m.likes ? Object.keys(m.likes).length : 0;
+        const isLiked = !!(m.likes && m.likes[myUid]);
+        const vip = ArabiyoonCore.getUserVip(live);
+        const bubCol = (vip && vip.customBubbleColor) ? `border-right:4px solid ${vip.customBubbleColor} !important;` : "";
+        return `
+          <div class="arb-msg-item ${isMine?'mine':''} ${ArabiyoonCore.getVipCardClass(live)}" style="${bubCol}">
+            <div class="arb-flex" style="margin-bottom:6px;">
+              <a href="profile.html?uid=${m.authorUid}" class="arb-av-frame ${ArabiyoonCore.getVipFrameClass(live)}" style="width:36px; height:36px;">
+                ${ArabiyoonCore.renderVipCrown(live)}
+                <img src="${av}">
+              </a>
+              <div style="min-width:0; flex:1;">
+                <a href="profile.html?uid=${m.authorUid}" style="font-size:13px; font-weight:900; text-decoration:none; ${ArabiyoonCore.getCustomNameStyle(live)}">${esc(name)}</a>
+                ${ArabiyoonCore.renderVipBadge(live)}
+                <span class="arb-rank ${ArabiyoonCore.getRankClass(live.rank || m.authorRank)}">${esc(live.rank || m.authorRank || "عضو")}</span>
+              </div>
+              <span style="font-size:10px; color:var(--arb-text-muted);">${ArabiyoonCore.formatRelativeTime(m.timestamp)}</span>
+            </div>
+            ${m.replyToAuthor ? `<div class="arb-quote-bar">رد على <strong>${esc(m.replyToAuthor)}</strong>: ${esc(m.replyToText)}</div>` : ""}
+            ${m.text ? `<div style="font-size:13.5px; line-height:1.6; word-wrap:break-word;">${esc(m.text)}</div>` : ""}
+            ${m.imageUrl ? `<img src="${m.imageUrl}" style="max-width:100%; max-height:220px; border-radius:11px; margin-top:6px; cursor:pointer;" onclick="zoomChatImg(this)">` : ""}
+            <div style="margin-top:6px; display:flex; gap:6px; border-top:1px dashed var(--arb-border-subtle); padding-top:4px;">
+              <button type="button" class="arb-mini-act" style="${isLiked?'color:var(--arb-crimson);':''}" onclick="likeChat('${m.id}')"><i class="fa-solid fa-heart"></i> ${lCnt||""}</button>
+              <button type="button" class="arb-mini-act" onclick="setRep('${esc(name).replace(/'/g,"\\'")}','${esc((m.text||'صورة').substring(0,40)).replace(/'/g,"\\'")}')"><i class="fa-solid fa-reply"></i> رد</button>
+              ${(isMine || canMod) ? `<button type="button" class="arb-mini-act" style="color:var(--arb-crimson); margin-right:auto;" onclick="delChat('${m.id}')"><i class="fa-solid fa-trash"></i></button>` : ""}
+            </div>
+          </div>`;
+      }).join("");
+      if (scroll) box.scrollTop = box.scrollHeight;
+    }
+  </script>
+</body>
+</html>

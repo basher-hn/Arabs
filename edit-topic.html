@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <title>تعديل الموضوع • العربيون</title>
+</head>
+<body>
+  <div class="arb-shell">
+    <div id="arb-header"></div>
+    <div id="etWrap" class="arb-card hidden">
+      <div class="arb-section-head"><span><i class="fa-solid fa-pen-to-square"></i> تعديل الموضوع</span></div>
+      <input type="text" id="etTitle" class="arb-input" placeholder="عنوان الموضوع...">
+      <textarea id="etBody" class="arb-textarea" style="min-height:160px;" placeholder="نص الموضوع..."></textarea>
+      <div class="arb-row-between" style="margin-top:10px;">
+        <button type="button" id="saveTBtn" class="arb-btn arb-btn-gold" style="flex:1;" onclick="saveT()"><i class="fa-solid fa-check"></i> حفظ التعديلات</button>
+        <a id="backTLink" href="forum.html" class="arb-btn arb-btn-ghost">إلغاء</a>
+      </div>
+    </div>
+    <div id="arb-footer"></div>
+  </div>
+  <script type="module">
+    import ArabiyoonCore from "./core.js";
+    const { ref, get, update } = ArabiyoonCore.dbRefs;
+    const id = new URLSearchParams(window.location.search).get("id");
+    if (!id) window.location.replace("forum.html");
+    document.getElementById("backTLink").href = "topic.html?id=" + id;
+
+    ArabiyoonCore.init({
+      pageType: "app", activePage: "forums",
+      onReady: async () => {
+        const s = await get(ref(ArabiyoonCore.db, "topics/" + id));
+        const t = s.val();
+        if (!t || (t.authorUid !== ArabiyoonCore.currentUser.uid && !ArabiyoonCore.isAdmin())) { alert("غير مصرح"); window.location.replace("forum.html"); return; }
+        document.getElementById("etTitle").value = t.title || "";
+        document.getElementById("etBody").value = t.content || "";
+        document.getElementById("etWrap").classList.remove("hidden");
+      }
+    });
+    window.saveT = async () => {
+      const title = document.getElementById("etTitle").value.trim(), content = document.getElementById("etBody").value.trim();
+      if (!title || !content) return ArabiyoonCore.showToast("العنوان والمحتوى مطلوبان");
+      await update(ref(ArabiyoonCore.db, "topics/" + id), { title, content });
+      window.location.replace("topic.html?id=" + id);
+    };
+  </script>
+</body>
+</html>

@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <title>مركز رفع الصور • العربيون</title>
+  <style>
+    .arb-dropzone { border: 2px dashed var(--arb-gold); border-radius: 16px; padding: 28px 14px; text-align: center; background: var(--arb-surface-soft); cursor: pointer; margin: 10px 0; }
+  </style>
+</head>
+<body>
+  <div class="arb-shell">
+    <div id="arb-header"></div>
+    <div id="upWrap" class="hidden">
+      <div id="formSec" class="arb-card">
+        <div class="arb-section-head"><span><i class="fa-solid fa-cloud-arrow-up"></i> مركز رفع الصور السريع</span></div>
+        <input type="file" id="pFile" accept="image/*" class="hidden" onchange="onFile()">
+        <div id="dropZ" class="arb-dropzone" onclick="document.getElementById('pFile').click()">
+          <i class="fa-solid fa-cloud-arrow-up" style="font-size:34px; color:var(--arb-gold);"></i>
+          <div style="font-size:14.5px; font-weight:900; margin-top:8px;">اضغط لاختيار صورة من جهازك</div>
+          <div style="font-size:11.5px; color:var(--arb-text-muted); margin-top:4px;">حفظ دائم وروابط مباشرة للمشاركة والمنتديات</div>
+        </div>
+        <div id="prevBox" class="hidden" style="text-align:center; margin:10px 0;">
+          <img id="prevImg" src="" style="max-width:100%; max-height:240px; border-radius:13px; border:2px solid var(--arb-gold);">
+        </div>
+        <input type="text" id="pTitle" class="arb-input" placeholder="عنوان أو وصف الصورة (اختياري)...">
+        <button type="button" id="upBtn" class="arb-btn arb-btn-gold arb-btn-full" onclick="doUpload()"><i class="fa-solid fa-upload"></i> رفع الصورة الآن</button>
+      </div>
+
+      <div id="resSec" class="arb-card hidden">
+        <div class="arb-section-head"><span><i class="fa-solid fa-circle-check" style="color:#10b981;"></i> تم الرفع بنجاح!</span></div>
+        <img id="resImg" src="" style="width:100%; max-height:280px; object-fit:contain; border-radius:13px; margin-bottom:10px;">
+        <div style="font-size:11.5px; color:var(--arb-gold); font-weight:800;">الرابط المباشر:</div>
+        <input type="text" id="resDirect" class="arb-input" readonly style="text-align:left;">
+        <div style="font-size:11.5px; color:var(--arb-gold); font-weight:800;">كود المنتديات (BBCode):</div>
+        <input type="text" id="resBB" class="arb-input" readonly style="text-align:left;">
+        <div class="arb-row-between" style="margin-top:10px;">
+          <a id="resPageBtn" href="upload-photo.html" class="arb-btn arb-btn-gold" style="flex:1;">صفحة الصورة</a>
+          <button type="button" class="arb-btn arb-btn-ghost" onclick="location.reload()">رفع أخرى</button>
+        </div>
+      </div>
+    </div>
+    <div id="arb-footer"></div>
+  </div>
+  <script type="module">
+    import ArabiyoonCore from "./core.js";
+    const { ref, push, set } = ArabiyoonCore.dbRefs;
+    let file = null;
+    ArabiyoonCore.init({ pageType: "app", activePage: "photos", onReady: () => document.getElementById("upWrap").classList.remove("hidden") });
+    window.onFile = () => {
+      file = document.getElementById("pFile").files[0]; if (!file) return;
+      const r = new FileReader();
+      r.onload = (e) => { document.getElementById("prevImg").src = e.target.result; document.getElementById("dropZ").classList.add("hidden"); document.getElementById("prevBox").classList.remove("hidden"); };
+      r.readAsDataURL(file);
+    };
+    window.doUpload = async () => {
+      if (!file) return ArabiyoonCore.showToast("اختر صورة أولاً");
+      const btn = document.getElementById("upBtn"); btn.disabled = true; btn.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i> جاري الرفع...`;
+      try {
+        const url = await ArabiyoonCore.uploadImage(file);
+        const gRef = push(ref(ArabiyoonCore.db, "gallery"));
+        await set(gRef, { id: gRef.key, title: document.getElementById("pTitle").value.trim() || "صورة مرفوعة", imageUrl: url, authorUid: ArabiyoonCore.currentUser.uid, authorName: ArabiyoonCore.userProfile.name, authorAvatar: ArabiyoonCore.userProfile.avatar, timestamp: Date.now() });
+        await ArabiyoonCore.addPoints(10);
+        document.getElementById("resImg").src = url;
+        document.getElementById("resDirect").value = url;
+        document.getElementById("resBB").value = `[img]${url}[/img]`;
+        document.getElementById("resPageBtn").href = "upload-photo.html?id=" + gRef.key;
+        document.getElementById("formSec").classList.add("hidden");
+        document.getElementById("resSec").classList.remove("hidden");
+        ArabiyoonCore.showToast("تم رفع الصورة (+10 نقاط) ✓");
+      } catch (e) { btn.disabled = false; btn.innerHTML = `<i class="fa-solid fa-upload"></i> رفع الصورة الآن`; ArabiyoonCore.showToast("خطأ: " + e.message); }
+    };
+  </script>
+</body>
+</html>

@@ -1,0 +1,27 @@
+{
+  "name": "العربيون - مجتمع الفخامة والتواصل",
+  "short_name": "العربيون",
+  "description": "منصة العربيون للتواصل الاجتماعي والدردشة والمنتديات والحسابات الملكية",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "dir": "rtl",
+  "lang": "ar",
+  "background_color": "#090d16",
+  "theme_color": "#090d16",
+  "icons": [
+    {
+      "src": "https://i.imgur.com/3VuCLtW.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "https://i.imgur.com/3VuCLtW.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

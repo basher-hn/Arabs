@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <title>الديوان الملكي VIP • العربيون</title>
+  <style>
+    .arb-vip-banner { text-align: center; padding: 20px 14px; background: linear-gradient(145deg, rgba(124,58,237,0.3), rgba(190,18,60,0.3), rgba(217,119,6,0.35)); border: 1.5px solid var(--arb-gold); border-radius: 20px; margin: 8px 0; }
+    .arb-pay-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin: 10px 0; }
+    .arb-pay-btn { padding: 9px 4px; border-radius: 11px; border: 1px solid var(--arb-border); background: var(--arb-surface-soft); color: var(--arb-text); font-size: 11.5px; font-weight: 800; cursor: pointer; }
+    .arb-pay-btn.active { background: linear-gradient(135deg, #f5d061, #c9971c); color: #090d16; border: none; }
+    .arb-tier-head { display: flex; align-items: center; justify-content: space-between; padding: 10px 13px; border-radius: 13px; font-size: 14.5px; font-weight: 900; color: #fff; margin-bottom: 10px; }
+    .arb-perk-ul { list-style: none; padding: 0; margin: 8px 0; }
+    .arb-perk-ul li { display: flex; gap: 8px; padding: 6px 2px; font-size: 12.5px; font-weight: 700; border-bottom: 1px dashed var(--arb-border-subtle); }
+    .arb-perk-ul li:last-child { border-bottom: none; }
+  </style>
+</head>
+<body>
+  <div class="arb-shell">
+    <div id="arb-header"></div>
+    <div id="vipWrap" class="hidden">
+      <div class="arb-vip-banner">
+        <div style="font-size:32px; margin-bottom:4px;">👑</div>
+        <div style="font-size:19px; font-weight:900; color:var(--arb-gold);">الديوان الملكي • عضويات VIP</div>
+        <div style="font-size:12.5px; color:var(--arb-text-muted); margin-top:4px; font-weight:700;">5 فئات حصرية، لكل فئة مزاياها الخاصة وهويتها الفريدة في البروفايل والدردشة</div>
+      </div>
+
+      <div id="myVipBox" class="arb-card"></div>
+
+      <div class="arb-card">
+        <div style="font-size:13px; font-weight:900; color:var(--arb-gold);"><i class="fa-solid fa-wallet"></i> اختر طريقة الدفع</div>
+        <div class="arb-pay-row">
+          <button type="button" id="pZC" class="arb-pay-btn active" onclick="selPay('زين كاش','pZC')">💳 زين كاش</button>
+          <button type="button" id="pAs" class="arb-pay-btn" onclick="selPay('آسياسيل','pAs')">📱 آسياسيل</button>
+          <button type="button" id="pZn" class="arb-pay-btn" onclick="selPay('زين العراق','pZn')">📱 زين</button>
+        </div>
+      </div>
+
+      <div id="tiersHost"></div>
+    </div>
+    <div id="arb-footer"></div>
+  </div>
+  <script type="module">
+    import ArabiyoonCore from "./core.js";
+    const { ref, push, set } = ArabiyoonCore.dbRefs;
+    const esc = (s) => ArabiyoonCore.escapeHtml(s);
+    let payMethod = "زين كاش";
+
+    const TIERS = [
+      { key: "bronze", name: "عضوية النخبة البرونزية", icon: "🥉", grad: "linear-gradient(135deg,#d97706,#92400e)", perks: ["إطار برونزي فاخر + شارة [🥉 برونزي] بكل الصفحات", "وسام البرونز التلقائي في ملفك", "ثيم بروفايل برونزي دافئ + إطار برونزي لصورك"] },
+      { key: "silver", name: "عضوية النخبة الفضية", icon: "🥈", grad: "linear-gradient(135deg,#94a3b8,#475569)", perks: ["إطار فضي معدني + شارة [🥈 فضي] + درع الفضة", "فتح ميزة تغيير (لون اسمك) من تعديل الملف", "ثيم بروفايل فضي + بطاقات دردشة فضية"] },
+      { key: "gold", name: "العضوية الذهبية الفاخرة", icon: "🥇", grad: "linear-gradient(135deg,#f5d061,#b8860b)", darkTxt: true, perks: ["إطار ذهبي 3D متوهج + شارة [🥇 ذهبي] + تاج الذهب", "فتح ميزة تخصيص (لون الاسم + لون حد رسائلك)", "ثيم بروفايل ذهبي فاخر + إطارات ذهبية للصور"] },
+      { key: "diamond", name: "العضوية الماسية الكريستالية", icon: "💎", grad: "linear-gradient(135deg,#38bdf8,#1d4ed8)", perks: ["إطار ماسي + جوهرة طائرة فوق صورتك + شارة [💎 ماسي]", "فتح ميزة (اللقب الخاص) أسفل اسمك بالبروفايل", "ثيم بروفايل ماسي متوهج + تخصيص الألوان"] },
+      { key: "royal", name: "الديوان الملكي VIP", icon: "👑", grad: "linear-gradient(135deg,#7c3aed,#be123c,#d97706)", perks: ["تاج ملكي فوق صورتك + شارة [👑 ملكي] متحركة + اسم ذهبي لامع", "فتح (4 ثيمات بروفايل ملكية) حصرية من تعديل الملف", "استوديو التخصيص الكامل: لقب ملكي + ألوان + إطارات ملكية بكل الموقع"] }
+    ];
+
+    window.selPay = (m, id) => { payMethod = m; ["pZC","pAs","pZn"].forEach((x) => document.getElementById(x).classList.toggle("active", x === id)); };
+
+    ArabiyoonCore.init({
+      pageType: "app", activePage: "vip",
+      onReady: (p) => {
+        document.getElementById("vipWrap").classList.remove("hidden");
+        const cur = ArabiyoonCore.getVipTierInfo(p);
+        document.getElementById("myVipBox").innerHTML = cur
+          ? `<div style="font-size:13.5px; font-weight:900; color:var(--arb-gold);">${cur.icon} باقتك المفعلة حالياً: ${cur.fullName}</div>`
+          : `<div style="font-size:13px; font-weight:800; color:var(--arb-text-muted);">حسابك الحالي: <strong style="color:var(--arb-text);">عضو عادي</strong> — اختر باقتك واطلب التفعيل فوراً.</div>`;
+
+        document.getElementById("tiersHost").innerHTML = TIERS.map((t) => {
+          const mock = { vip: { active: true, tier: t.key } };
+          return `
+            <div class="arb-card ${ArabiyoonCore.getVipCardClass(mock)}">
+              <div class="arb-tier-head" style="background:${t.grad}; ${t.darkTxt?'color:#090d16;':''}">
+                <span>${t.icon} ${t.name}</span>
+                <span style="font-size:11px; opacity:0.9;">VIP</span>
+              </div>
+              <div class="arb-flex" style="padding:10px; border-radius:13px; background:var(--arb-surface-soft); margin-bottom:10px;">
+                <div class="arb-av-frame ${ArabiyoonCore.getVipFrameClass(mock)}">
+                  ${ArabiyoonCore.renderVipCrown(mock)}
+                  <img src="${p.avatar || ArabiyoonCore.DEFAULT_AVATAR}">
+                </div>
+                <div>
+                  <div style="font-size:14px; font-weight:900;"><span style="${ArabiyoonCore.getCustomNameStyle(mock)}">${esc(p.name || "عضو")}</span> ${ArabiyoonCore.renderVipBadge(mock)}</div>
+                  <div style="font-size:11.5px; color:var(--arb-text-muted); margin-top:2px;">معاينة حية لهوية حسابك بعد التفعيل</div>
+                </div>
+              </div>
+              <ul class="arb-perk-ul">${t.perks.map((x) => `<li><i class="fa-solid fa-circle-check" style="color:#10b981; margin-top:3px;"></i><span>${x}</span></li>`).join("")}</ul>
+              <button type="button" class="arb-btn arb-btn-full" style="background:${t.grad}; ${t.darkTxt?'color:#090d16;':'color:#fff;'}" onclick="reqVip('${t.name}')">
+                <i class="fa-solid fa-paper-plane"></i> طلب تفعيل ${t.name}
+              </button>
+            </div>`;
+        }).join("");
+      }
+    });
+
+    window.reqVip = async (tName) => {
+      if (ArabiyoonCore.isAdmin()) { window.location.href = "admin.html"; return; }
+      if (!confirm(`إرسال طلب تفعيل (${tName}) عبر ${payMethod}؟`)) return;
+      const room = [ArabiyoonCore.currentUser.uid, ArabiyoonCore.ADMIN_UID].sort().join("_");
+      const mRef = push(ref(ArabiyoonCore.db, "privateMessages/" + room));
+      await set(mRef, { id: mRef.key, senderUid: ArabiyoonCore.currentUser.uid, senderName: ArabiyoonCore.userProfile.name, senderAvatar: ArabiyoonCore.userProfile.avatar, receiverUid: ArabiyoonCore.ADMIN_UID, text: `مرحباً إدارة العربيون 👑\nأرغب بتفعيل (${tName}) عبر: ${payMethod}.`, read: false, timestamp: Date.now() });
+      await ArabiyoonCore.sendNotification(ArabiyoonCore.ADMIN_UID, "system", `طلب VIP جديد من ${ArabiyoonCore.userProfile.name}: ${tName}`, `messages.html?uid=${ArabiyoonCore.currentUser.uid}`);
+      ArabiyoonCore.showToast("تم إرسال طلبك للإدارة ✓");
+      setTimeout(() => window.location.href = `messages.html?uid=${ArabiyoonCore.ADMIN_UID}`, 700);
+    };
+  </script>
+</body>
+</html>

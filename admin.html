@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <title>لوحة الإدارة والتحكم • العربيون</title>
+  <style>
+    .arb-adm-stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; text-align: center; }
+    .arb-adm-stat { background: var(--arb-surface-soft); border: 1px solid var(--arb-border); border-radius: 13px; padding: 10px 4px; }
+    .arb-adm-tabs { display: flex; gap: 4px; overflow-x: auto; padding: 4px; background: var(--arb-surface-soft); border-radius: 13px; margin-bottom: 10px; }
+    .arb-adm-tab { padding: 8px 12px; border: none; border-radius: 10px; background: transparent; color: var(--arb-text-muted); font-size: 11.5px; font-weight: 800; cursor: pointer; white-space: nowrap; }
+    .arb-adm-tab.active { background: linear-gradient(135deg, #f5d061, #c9971c); color: #090d16; }
+    .arb-adm-row { background: var(--arb-surface-soft); border: 1px solid var(--arb-border-subtle); border-right: 4px solid var(--arb-gold); border-radius: 14px; padding: 10px; margin: 8px 0; }
+    .arb-adm-row.banned { border-right-color: var(--arb-crimson); }
+  </style>
+</head>
+<body>
+  <div class="arb-shell">
+    <div id="arb-header"></div>
+    <div id="admWrap" class="hidden">
+      <div class="arb-card">
+        <div class="arb-section-head"><span><i class="fa-solid fa-shield-halved"></i> لوحة قيادة منصة العربيون</span></div>
+        <div class="arb-adm-stats">
+          <div class="arb-adm-stat"><div style="font-size:17px; font-weight:900; color:var(--arb-gold);" id="stU">0</div><div style="font-size:10.5px; color:var(--arb-text-muted);">الأعضاء</div></div>
+          <div class="arb-adm-stat"><div style="font-size:17px; font-weight:900; color:var(--arb-gold);" id="stP">0</div><div style="font-size:10.5px; color:var(--arb-text-muted);">المنشورات</div></div>
+          <div class="arb-adm-stat"><div style="font-size:17px; font-weight:900; color:var(--arb-gold);" id="stT">0</div><div style="font-size:10.5px; color:var(--arb-text-muted);">المواضيع</div></div>
+          <div class="arb-adm-stat"><div style="font-size:17px; font-weight:900; color:var(--arb-crimson);" id="stR">0</div><div style="font-size:10.5px; color:var(--arb-text-muted);">البلاغات</div></div>
+        </div>
+      </div>
+
+      <div class="arb-card">
+        <div class="arb-section-head"><span><i class="fa-solid fa-bullhorn"></i> الإعلان المثبت والتنبيه العام</span></div>
+        <input type="text" id="annInp" class="arb-input" placeholder="نص الإعلان المثبت أعلى الموقع...">
+        <div class="arb-flex" style="margin-bottom:10px;">
+          <button type="button" class="arb-btn arb-btn-gold" style="flex:1;" onclick="saveAnn()">تثبيت الإعلان</button>
+          <button type="button" class="arb-btn arb-btn-danger" onclick="delAnn()">إخفاء</button>
+        </div>
+        <input type="text" id="bcInp" class="arb-input" placeholder="إرسال إشعار جماعي لكل الأعضاء...">
+        <button type="button" class="arb-btn arb-btn-emerald arb-btn-full" onclick="sendBc()"><i class="fa-solid fa-paper-plane"></i> إرسال للجميع</button>
+      </div>
+
+      <div class="arb-card">
+        <div class="arb-adm-tabs">
+          <button type="button" id="atU" class="arb-adm-tab active" onclick="swAdm('U')">الأعضاء والـ VIP</button>
+          <button type="button" id="atP" class="arb-adm-tab" onclick="swAdm('P')">المنشورات</button>
+          <button type="button" id="atR" class="arb-adm-tab" onclick="swAdm('R')">البلاغات</button>
+          <button type="button" id="atC" class="arb-adm-tab" onclick="swAdm('C')">الدردشة</button>
+        </div>
+
+        <div id="apU">
+          <input type="text" id="admSearch" class="arb-input" placeholder="ابحث عن عضو..." oninput="drawUsers()">
+          <div id="admUsersList"></div>
+        </div>
+        <div id="apP" class="hidden"><div id="admPostsList"></div></div>
+        <div id="apR" class="hidden"><div id="admRepsList"></div></div>
+        <div id="apC" class="hidden">
+          <button type="button" class="arb-btn arb-btn-danger arb-btn-full" style="margin-bottom:8px;" onclick="clearChat()">تنظيف الدردشة العامة بالكامل</button>
+          <div id="admChatList"></div>
+        </div>
+      </div>
+    </div>
+    <div id="arb-footer"></div>
+  </div>
+  <script type="module">
+    import ArabiyoonCore from "./core.js";
+    const { ref, push, set, update, remove, onValue } = ArabiyoonCore.dbRefs;
+    const esc = (s) => ArabiyoonCore.escapeHtml(s);
+    const RANKS = ["المؤسس", "أداري", "مشرف", "أدارية", "مشرفة", "عضو مميز", "عضو جديد"];
+    const TIERS = [["none","بدون باقة"],["bronze","🥉 برونزي"],["silver","🥈 فضي"],["gold","🥇 ذهبي"],["diamond","💎 ماسي"],["royal","👑 ملكي VIP"]];
+    let users = [];
+
+    ArabiyoonCore.init({
+      pageType: "app", activePage: "admin",
+      onReady: () => {
+        if (!ArabiyoonCore.isAdmin()) { alert("هذه الصفحة لمؤسس الموقع فقط."); window.location.replace("index.html"); return; }
+        document.getElementById("admWrap").classList.remove("hidden");
+        onValue(ref(ArabiyoonCore.db, "siteSettings/announcement"), (s) => { if (s.exists() && s.val().text) document.getElementById("annInp").value = s.val().text; });
+        onValue(ref(ArabiyoonCore.db, "users"), (s) => {
+          users = [];
+          if (s.exists()) s.forEach((c) => { const v = c.val(); if (v) users.push({ uid: c.key, ...v }); });
+          document.getElementById("stU").innerText = users.length;
+          drawUsers();
+        });
+        onValue(ref(ArabiyoonCore.db, "posts"), (s) => {
+          const arr = []; if (s.exists()) s.forEach((c) => arr.push({ id: c.key, ...c.val() }));
+          document.getElementById("stP").innerText = arr.length;
+          document.getElementById("admPostsList").innerHTML = arr.reverse().map((p) => `<div class="arb-adm-row arb-row-between"><div><strong style="color:var(--arb-gold);">${esc(p.authorName)}</strong><div style="font-size:12px;">${esc((p.text||"صورة").substring(0,70))}</div></div><button type="button" class="arb-btn arb-btn-danger" style="padding:6px 10px;" onclick="delNode('posts/${p.id}')"><i class="fa-solid fa-trash"></i></button></div>`).join("") || `<div class="arb-info-note">لا توجد منشورات</div>`;
+        });
+        onValue(ref(ArabiyoonCore.db, "topics"), (s) => { document.getElementById("stT").innerText = s.exists() ? Object.keys(s.val()).length : 0; });
+        onValue(ref(ArabiyoonCore.db, "reports"), (s) => {
+          const arr = []; if (s.exists()) s.forEach((c) => arr.push({ id: c.key, ...c.val() }));
+          document.getElementById("stR").innerText = arr.length;
+          document.getElementById("admRepsList").innerHTML = arr.reverse().map((r) => `<div class="arb-adm-row banned"><strong>${esc(r.type)} • ${esc(r.reason)}</strong><div style="font-size:12px; color:var(--arb-text-muted); margin:4px 0;">ضد: ${esc(r.authorName)} | المبلغ: ${esc(r.reporterName)}</div><button type="button" class="arb-btn arb-btn-danger" style="padding:5px 12px; font-size:11px;" onclick="delNode('reports/${r.id}')">إغلاق البلاغ</button></div>`).join("") || `<div class="arb-info-note">لا توجد بلاغات ✓</div>`;
+        });
+        onValue(ref(ArabiyoonCore.db, "publicChat"), (s) => {
+          const arr = []; if (s.exists()) s.forEach((c) => arr.push({ id: c.key, ...c.val() }));
+          document.getElementById("admChatList").innerHTML = arr.reverse().slice(0,40).map((m) => `<div class="arb-adm-row arb-row-between"><div><strong style="color:var(--arb-gold);">${esc(m.authorName)}</strong>: <span style="font-size:12px;">${esc((m.text||"صورة").substring(0,60))}</span></div><button type="button" class="arb-btn arb-btn-danger" style="padding:5px 9px;" onclick="delNode('publicChat/${m.id}')"><i class="fa-solid fa-trash"></i></button></div>`).join("") || `<div class="arb-info-note">الدردشة فارغة</div>`;
+        });
+      }
+    });
+
+    window.swAdm = (k) => { ["U","P","R","C"].forEach((x) => { document.getElementById("at"+x).classList.toggle("active", x===k); document.getElementById("ap"+x).classList.toggle("hidden", x!==k); }); };
+    window.delNode = async (path) => { if (confirm("تأكيد الحذف؟")) { await remove(ref(ArabiyoonCore.db, path)); ArabiyoonCore.showToast("تم الحذف ✓"); } };
+    window.clearChat = async () => { if (confirm("مسح كل الدردشة؟")) { await remove(ref(ArabiyoonCore.db, "publicChat")); ArabiyoonCore.showToast("تم التنظيف ✓"); } };
+    window.saveAnn = async () => { const t = document.getElementById("annInp").value.trim(); if (!t) return; await set(ref(ArabiyoonCore.db, "siteSettings/announcement"), { text: t, active: true, updatedAt: Date.now() }); ArabiyoonCore.showToast("تم تثبيت الإعلان ✓"); };
+    window.delAnn = async () => { await remove(ref(ArabiyoonCore.db, "siteSettings/announcement")); document.getElementById("annInp").value = ""; ArabiyoonCore.showToast("تم الإخفاء ✓"); };
+    window.sendBc = async () => {
+      const t = document.getElementById("bcInp").value.trim(); if (!t) return;
+      const ups = {}, now = Date.now();
+      users.forEach((u) => { const k = push(ref(ArabiyoonCore.db, "notifications/" + u.uid)).key; ups[`notifications/${u.uid}/${k}`] = { id: k, icon: "fa-bullhorn", color: "#f5d061", text: "تنبيه الإدارة: " + t, linkUrl: "index.html", read: false, timestamp: now }; });
+      await update(ref(ArabiyoonCore.db), ups);
+      document.getElementById("bcInp").value = ""; ArabiyoonCore.showToast("تم الإرسال للجميع ✓");
+    };
+
+    window.drawUsers = () => {
+      const q = (document.getElementById("admSearch").value || "").trim().toLowerCase();
+      const filtered = users.filter((u) => !q || (u.name||"").toLowerCase().includes(q) || (u.email||"").toLowerCase().includes(q));
+      document.getElementById("admUsersList").innerHTML = filtered.map((u) => {
+        const vip = ArabiyoonCore.getUserVip(u);
+        const curTier = vip ? vip.tier : "none";
+        const isMe = u.uid === ArabiyoonCore.ADMIN_UID;
+        return `
+          <div class="arb-adm-row ${u.banned?'banned':''}">
+            <div class="arb-row-between">
+              <div class="arb-flex">
+                <img src="${u.avatar || ArabiyoonCore.DEFAULT_AVATAR}" style="width:42px; height:42px; border-radius:11px; object-fit:cover;">
+                <div>
+                  <a href="profile.html?uid=${u.uid}" style="font-size:14px; font-weight:900; color:var(--arb-gold); text-decoration:none;">${esc(u.name || "عضو")}</a> ${ArabiyoonCore.renderVipBadge(u)}
+                  <div style="font-size:11px; color:var(--arb-text-muted);">${esc(u.email || "")} • ${Number(u.points)||0} نقطة</div>
+                </div>
+              </div>
+              <span class="arb-rank ${ArabiyoonCore.getRankClass(u.rank)}">${esc(u.rank || "عضو")}</span>
+            </div>
+
+            <div class="arb-flex" style="margin-top:8px;">
+              <input type="number" id="pts_${u.uid}" class="arb-input" style="margin:0; width:100px;" value="${Number(u.points)||0}">
+              <button type="button" class="arb-btn arb-btn-emerald" style="padding:7px 10px; font-size:11px;" onclick="setPts('${u.uid}')">حفظ النقاط</button>
+              <select id="vip_${u.uid}" class="arb-select" style="margin:0; flex:1;">
+                ${TIERS.map(([k,l]) => `<option value="${k}" ${curTier===k?'selected':''}>${l}</option>`).join("")}
+              </select>
+              <button type="button" class="arb-btn arb-btn-gold" style="padding:7px 10px; font-size:11px;" onclick="setVip('${u.uid}')">تفعيل VIP</button>
+            </div>
+
+            ${!isMe ? `
+              <div class="arb-flex" style="margin-top:8px;">
+                <select id="rnk_${u.uid}" class="arb-select" style="margin:0; flex:1;">
+                  ${RANKS.map((r) => `<option value="${r}" ${(u.rank||"")===r?'selected':''}>${r}</option>`).join("")}
+                </select>
+                <button type="button" class="arb-btn arb-btn-ghost" style="padding:7px 10px; font-size:11px;" onclick="setRnk('${u.uid}')">ترقية</button>
+                <button type="button" class="arb-btn ${u.banned?'arb-btn-emerald':'arb-btn-danger'}" style="padding:7px 10px; font-size:11px;" onclick="togBan('${u.uid}',${!u.banned})">${u.banned?'فك الحظر':'حظر'}</button>
+              </div>` : ""}
+          </div>`;
+      }).join("");
+    };
+
+    window.setPts = async (uid) => { await update(ref(ArabiyoonCore.db, "users/" + uid), { points: Math.max(0, parseInt(document.getElementById("pts_"+uid).value, 10) || 0) }); ArabiyoonCore.showToast("تم تحديث النقاط ✓"); };
+    window.setVip = async (uid) => {
+      const t = document.getElementById("vip_"+uid).value;
+      if (t === "none") await update(ref(ArabiyoonCore.db, "users/" + uid), { vip: { active: false, tier: "" } });
+      else {
+        await update(ref(ArabiyoonCore.db, "users/" + uid), { vip: { active: true, tier: t, expiresAt: 0, medals: [] } });
+        await ArabiyoonCore.sendNotification(uid, "system", `مبارك! تم تفعيل (${ArabiyoonCore.VIP_TIERS[t].fullName}) لحسابك في العربيون 👑`, "profile.html");
+      }
+      ArabiyoonCore.showToast("تم تحديث باقة VIP ✓");
+    };
+    window.setRnk = async (uid) => { const r = document.getElementById("rnk_"+uid).value; await ArabiyoonCore.syncUserRankEverywhere(uid, r); ArabiyoonCore.showToast("تمت الترقية ✓"); };
+    window.togBan = async (uid, state) => { await update(ref(ArabiyoonCore.db, "users/" + uid), { banned: state }); if (state) await remove(ref(ArabiyoonCore.db, "online/" + uid)); ArabiyoonCore.showToast(state ? "تم الحظر" : "تم فك الحظر ✓"); };
+  </script>
+</body>
+</html>

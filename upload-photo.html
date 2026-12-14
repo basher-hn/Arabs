@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <title>معرض الصور • العربيون</title>
+  <style>
+    .arb-gal-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .arb-gal-card { background: var(--arb-surface); border: 1px solid var(--arb-border); border-radius: 14px; padding: 8px; cursor: pointer; }
+    .arb-gal-card img { width: 100%; height: 145px; object-fit: cover; border-radius: 10px; display: block; }
+  </style>
+</head>
+<body>
+  <div class="arb-shell">
+    <div id="arb-header"></div>
+    <div id="gWrap" class="hidden">
+      <div id="detailView" class="arb-card hidden">
+        <div class="arb-section-head">
+          <span><i class="fa-solid fa-image"></i> تفاصيل الصورة</span>
+          <button type="button" class="arb-btn arb-btn-ghost" style="padding:5px 10px; font-size:11px;" onclick="closeDetail()">كل الصور</button>
+        </div>
+        <img id="dImg" src="" style="width:100%; max-height:360px; object-fit:contain; border-radius:13px; cursor:pointer;" onclick="this.classList.toggle('arb-zoom-img')">
+        <div id="dMeta" style="margin:10px 0; font-size:13px; font-weight:800;"></div>
+        <div class="arb-flex" style="margin-bottom:10px;">
+          <button type="button" id="dLikeBtn" class="arb-btn arb-btn-gold" style="flex:1;"></button>
+          <a id="dDownBtn" href="#" target="_blank" class="arb-btn arb-btn-ghost" style="flex:1;"><i class="fa-solid fa-download"></i> فتح / حفظ</a>
+          <button type="button" id="dDelBtn" class="arb-btn arb-btn-danger hidden"><i class="fa-solid fa-trash"></i></button>
+        </div>
+        <input type="text" id="dUrl" class="arb-input" readonly style="text-align:left;">
+      </div>
+
+      <div id="gridView">
+        <div class="arb-card">
+          <div class="arb-section-head">
+            <span><i class="fa-solid fa-images"></i> معرض صور العربيون (<span id="gCnt">0</span>)</span>
+            <a href="photos.html" class="arb-btn arb-btn-gold" style="padding:6px 11px; font-size:11.5px;"><i class="fa-solid fa-plus"></i> رفع صورة</a>
+          </div>
+          <input type="text" id="gSearch" class="arb-input" placeholder="ابحث بعنوان الصورة..." oninput="drawGal()">
+        </div>
+        <div id="galGrid" class="arb-gal-grid"></div>
+      </div>
+    </div>
+    <div id="arb-footer"></div>
+  </div>
+  <script type="module">
+    import ArabiyoonCore from "./core.js";
+    const { ref, set, get, remove, onValue } = ArabiyoonCore.dbRefs;
+    const esc = (s) => ArabiyoonCore.escapeHtml(s);
+    let photos = [], activeId = new URLSearchParams(window.location.search).get("id");
+
+    ArabiyoonCore.init({
+      pageType: "app", activePage: "photos",
+      onReady: () => {
+        document.getElementById("gWrap").classList.remove("hidden");
+        onValue(ref(ArabiyoonCore.db, "gallery"), (s) => {
+          photos = [];
+          if (s.exists()) s.forEach((c) => { const v = c.val(); if (v) photos.push({ id: c.key, ...v }); });
+          photos.sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0));
+          document.getElementById("gCnt").innerText = photos.length;
+          if (activeId) openDetail(activeId); else drawGal();
+        });
+      }
+    });
+
+    window.drawGal = () => {
+      document.getElementById("detailView").classList.add("hidden");
+      document.getElementById("gridView").classList.remove("hidden");
+      const q = (document.getElementById("gSearch").value || "").trim().toLowerCase();
+      const list = photos.filter((p) => !q || (p.title || "").toLowerCase().includes(q));
+      document.getElementById("galGrid").innerHTML = list.length ? list.map((g) => `
+        <div class="arb-gal-card" onclick="openDetail('${g.id}')">
+          <img src="${g.imageUrl}" loading="lazy">
+          <div style="font-size:12px; font-weight:900; margin-top:6px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${esc(g.title || "صورة")}</div>
+          <div style="font-size:10.5px; color:var(--arb-text-muted);">${esc(g.authorName || "عضو")} • ❤️ ${g.likes ? Object.keys(g.likes).length : 0}</div>
+        </div>`).join("") : `<div class="arb-card arb-info-note" style="grid-column:span 2;">لا توجد صور حالياً</div>`;
+    };
+
+    window.openDetail = (id) => {
+      const g = photos.find((x) => x.id === id); if (!g) { activeId = null; drawGal(); return; }
+      activeId = id;
+      document.getElementById("gridView").classList.add("hidden");
+      document.getElementById("detailView").classList.remove("hidden");
+      document.getElementById("dImg").src = g.imageUrl;
+      document.getElementById("dMeta").innerHTML = `${esc(g.title || "صورة")} — بواسطة <a href="profile.html?uid=${g.authorUid}" style="color:var(--arb-gold);">${esc(g.authorName || "عضو")}</a>`;
+      document.getElementById("dUrl").value = g.imageUrl;
+      document.getElementById("dDownBtn").href = g.imageUrl;
+      const lCnt = g.likes ? Object.keys(g.likes).length : 0;
+      const dL = document.getElementById("dLikeBtn");
+      dL.innerHTML = `<i class="fa-solid fa-heart"></i> إعجاب (${lCnt})`;
+      dL.onclick = async () => {
+        const lr = ref(ArabiyoonCore.db, `gallery/${g.id}/likes/${ArabiyoonCore.currentUser.uid}`);
+        const s = await get(lr);
+        if (s.exists()) await remove(lr); else await set(lr, true);
+      };
+      const del = document.getElementById("dDelBtn");
+      if (g.authorUid === ArabiyoonCore.currentUser.uid || ArabiyoonCore.isStaff()) {
+        del.classList.remove("hidden");
+        del.onclick = async () => { if (confirm("حذف الصورة؟")) { await remove(ref(ArabiyoonCore.db, "gallery/" + g.id)); closeDetail(); } };
+      } else del.classList.add("hidden");
+    };
+    window.closeDetail = () => { activeId = null; drawGal(); };
+  </script>
+</body>
+</html>

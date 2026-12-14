@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <title>الملف الشخصي • العربيون</title>
+  <style>
+    .arb-prof-hero { position: relative; overflow: hidden; transition: all 0.25s; }
+    .arb-prof-bronze  { border: 1.5px solid #d97706 !important; background: linear-gradient(160deg, rgba(30,20,12,0.94), rgba(17,24,39,0.92)) !important; }
+    .arb-prof-silver  { border: 1.5px solid #94a3b8 !important; background: linear-gradient(160deg, rgba(30,41,59,0.95), rgba(15,23,42,0.92)) !important; }
+    .arb-prof-gold    { border: 1.5px solid #f5d061 !important; background: linear-gradient(160deg, rgba(45,35,10,0.94), rgba(17,24,39,0.94)) !important; box-shadow: 0 14px 36px rgba(245,208,97,0.18) !important; }
+    .arb-prof-diamond { border: 1.5px solid #38bdf8 !important; background: linear-gradient(160deg, rgba(12,35,64,0.95), rgba(17,24,39,0.94)) !important; box-shadow: 0 14px 36px rgba(56,189,248,0.22) !important; }
+    .arb-prof-royal   { border: 2px solid #f5d061 !important; background: linear-gradient(155deg, rgba(48,14,45,0.95) 0%, rgba(28,16,38,0.95) 55%, rgba(45,30,10,0.95) 100%) !important; box-shadow: 0 18px 44px rgba(245,208,97,0.28) !important; }
+    .arb-prof-royal.theme-royal-ruby    { background: linear-gradient(155deg, rgba(76,5,25,0.95), rgba(24,10,20,0.95)) !important; border-color: #fb7185 !important; }
+    .arb-prof-royal.theme-royal-emerald { background: linear-gradient(155deg, rgba(6,78,59,0.95), rgba(9,24,22,0.95)) !important; border-color: #34d399 !important; }
+    .arb-prof-royal.theme-royal-sapphire{ background: linear-gradient(155deg, rgba(12,45,88,0.95), rgba(9,16,34,0.95)) !important; border-color: #38bdf8 !important; }
+
+    [data-theme="light"] .arb-prof-bronze, [data-theme="light"] .arb-prof-silver, [data-theme="light"] .arb-prof-gold, [data-theme="light"] .arb-prof-diamond, [data-theme="light"] .arb-prof-royal { color: #f8fafc; }
+
+    .arb-ribbon { text-align: center; padding: 8px 12px; border-radius: 12px; font-size: 12px; font-weight: 900; margin-bottom: 10px; color: #fff; }
+    .rb-bronze  { background: linear-gradient(90deg, #b45309, #d97706); }
+    .rb-silver  { background: linear-gradient(90deg, #475569, #94a3b8); }
+    .rb-gold    { background: linear-gradient(90deg, #b8860b, #f5d061, #b8860b); color: #090d16; }
+    .rb-diamond { background: linear-gradient(90deg, #0284c7, #38bdf8, #7c3aed); }
+    .rb-royal   { background: linear-gradient(90deg, #7c3aed, #be123c, #f59e0b); color: #fef08a; }
+
+    .arb-cover { position: relative; width: 100%; height: 155px; border-radius: 15px; overflow: hidden; background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%); border: 1px solid var(--arb-border); }
+    .arb-cover img { width: 100%; height: 100%; object-fit: cover; display: block; cursor: pointer; }
+    .arb-on-pill { position: absolute; top: 10px; left: 10px; background: rgba(9,13,22,0.85); color: #10b981; border: 1px solid #10b981; border-radius: 999px; padding: 3px 10px; font-size: 10.5px; font-weight: 800; }
+
+    .arb-id-center { text-align: center; margin-top: -48px; position: relative; z-index: 2; }
+    .arb-big-av { position: relative; display: inline-block; width: 94px; height: 94px; padding: 3px; border-radius: 22px; background: linear-gradient(135deg, #f5d061, #10b981); box-shadow: 0 10px 26px rgba(0,0,0,0.45); }
+    .arb-big-av img { width: 100%; height: 100%; border-radius: 19px; object-fit: cover; border: 2.5px solid #090d16; display: block; cursor: pointer; }
+
+    .arb-title-pill { display: inline-block; padding: 3px 14px; border-radius: 999px; background: rgba(245,208,97,0.16); border: 1px solid var(--arb-gold); color: var(--arb-gold); font-size: 11.5px; font-weight: 900; margin: 4px 0; }
+    .arb-meta-pills { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; margin-top: 8px; }
+    .arb-meta-chip { background: var(--arb-surface-soft); border: 1px solid var(--arb-border-subtle); border-radius: 999px; padding: 4px 11px; font-size: 11px; font-weight: 800; color: inherit; }
+
+    .arb-bio-box { background: var(--arb-surface-soft); border: 1px solid var(--arb-border-subtle); border-right: 4px solid var(--arb-gold); border-radius: 13px; padding: 10px 12px; margin: 12px 0; font-size: 13px; font-weight: 600; line-height: 1.7; }
+    .arb-prof-acts { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; padding-top: 10px; border-top: 1px dashed var(--arb-border); }
+    .arb-prof-acts .arb-btn { flex: 1 1 auto; min-width: 105px; }
+
+    .arb-tabs { display: flex; gap: 5px; background: var(--arb-surface-soft); padding: 4px; border-radius: 13px; margin-bottom: 10px; }
+    .arb-tab { flex: 1; padding: 8px 4px; border: none; border-radius: 10px; background: transparent; color: var(--arb-text-muted); font-size: 11.5px; font-weight: 800; cursor: pointer; }
+    .arb-tab.active { background: linear-gradient(135deg, #f5d061, #c9971c); color: #090d16; }
+
+    .arb-lvl-bar { width: 100%; height: 9px; border-radius: 999px; background: rgba(148,163,184,0.2); overflow: hidden; margin: 7px 0; }
+    .arb-lvl-fill { height: 100%; background: linear-gradient(90deg, #f5d061, #10b981); border-radius: 999px; transition: width 0.5s; }
+
+    .arb-stats-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin: 10px 0; }
+    .arb-stat-tile { background: var(--arb-surface); border: 1px solid var(--arb-border); border-radius: 14px; padding: 10px 4px; text-align: center; cursor: pointer; }
+    .arb-stat-tile.active { border-color: var(--arb-gold); background: rgba(245,208,97,0.1); }
+    .arb-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .arb-item-card { background: var(--arb-surface-soft); border: 1px solid var(--arb-border-subtle); border-right: 4px solid var(--arb-gold); border-radius: 13px; padding: 10px; margin: 8px 0; }
+  </style>
+</head>
+<body>
+  <div class="arb-shell">
+    <div id="arb-header"></div>
+    <div id="profWrap" class="hidden">
+      <div id="profHero" class="arb-card arb-prof-hero">
+        <div id="vipRibbon" class="arb-ribbon hidden"></div>
+        <div class="arb-cover">
+          <img id="covImg" src="" class="hidden" onclick="zoomEl(this)" alt="cover">
+          <span id="onPill" class="arb-on-pill hidden"><i class="fa-solid fa-circle" style="font-size:7px;"></i> متصل الآن</span>
+        </div>
+
+        <div class="arb-id-center">
+          <div id="avBox" class="arb-big-av">
+            <span id="crownSlot"></span>
+            <img id="avImg" src="https://i.imgur.com/3VuCLtW.png" onclick="zoomEl(this)" alt="avatar">
+            <span id="lvlSlot"></span>
+          </div>
+          <div id="nameSlot" style="font-size:20px; font-weight:900; margin-top:6px;">العضو</div>
+          <div id="titleSlot" class="hidden"></div>
+          <div class="arb-meta-pills">
+            <span id="rankSlot" class="arb-rank arb-rank-member">عضو</span>
+            <span id="citySlot" class="arb-meta-chip"><i class="fa-solid fa-location-dot" style="color:var(--arb-gold);"></i> العراق</span>
+            <span id="genderSlot" class="arb-meta-chip"><i class="fa-solid fa-mars" style="color:var(--arb-gold);"></i> ذكر</span>
+            <span id="joinSlot" class="arb-meta-chip"><i class="fa-regular fa-calendar" style="color:var(--arb-gold);"></i> عضو</span>
+          </div>
+        </div>
+
+        <div id="bioSlot" class="arb-bio-box">مرحباً بكم في ملفي الشخصي على منصة العربيون</div>
+        <div id="actBtns" class="arb-prof-acts"></div>
+      </div>
+
+      <!-- مركز المستوى والأوسمة المنظم -->
+      <div class="arb-card">
+        <div class="arb-tabs">
+          <button type="button" id="htLvl" class="arb-tab active" onclick="swHub('lvl')"><i class="fa-solid fa-bolt"></i> المستوى والشرف</button>
+          <button type="button" id="htMed" class="arb-tab" onclick="swHub('med')"><i class="fa-solid fa-medal"></i> الأوسمة وباقة VIP</button>
+        </div>
+        <div id="hpLvl">
+          <div class="arb-row-between" style="font-size:13px; font-weight:900;">
+            <span id="lvlTitle" style="color:var(--arb-gold);">Lv.1 • عضو واعد</span>
+            <span id="ptsTitle" style="color:#10b981;">0 نقطة</span>
+          </div>
+          <div class="arb-lvl-bar"><div id="lvlFill" class="arb-lvl-fill"></div></div>
+          <div id="lvlSub" style="font-size:11.5px; color:var(--arb-text-muted); text-align:center; font-weight:700;"></div>
+        </div>
+        <div id="hpMed" class="hidden">
+          <div id="tierSummary"></div>
+          <div id="medalsSlot"></div>
+        </div>
+      </div>
+
+      <!-- الإحصائيات -->
+      <div class="arb-stats-4">
+        <div class="arb-stat-tile active" id="stPosts" onclick="swTab('posts')"><div style="font-size:16px; font-weight:900; color:var(--arb-gold);" id="cPosts">0</div><div style="font-size:10.5px; color:var(--arb-text-muted); font-weight:800;">المنشورات</div></div>
+        <div class="arb-stat-tile" id="stPhotos" onclick="swTab('photos')"><div style="font-size:16px; font-weight:900; color:var(--arb-gold);" id="cPhotos">0</div><div style="font-size:10.5px; color:var(--arb-text-muted); font-weight:800;">الصور</div></div>
+        <div class="arb-stat-tile" id="stTopics" onclick="swTab('topics')"><div style="font-size:16px; font-weight:900; color:var(--arb-gold);" id="cTopics">0</div><div style="font-size:10.5px; color:var(--arb-text-muted); font-weight:800;">المنتدى</div></div>
+        <div class="arb-stat-tile" id="stFriends" onclick="swTab('friends')"><div style="font-size:16px; font-weight:900; color:var(--arb-gold);" id="cFriends">0</div><div style="font-size:10.5px; color:var(--arb-text-muted); font-weight:800;">الأصدقاء</div></div>
+      </div>
+
+      <!-- محتوى العضو -->
+      <div class="arb-card">
+        <div class="arb-tabs">
+          <button type="button" id="tbPosts" class="arb-tab active" onclick="swTab('posts')">المنشورات</button>
+          <button type="button" id="tbPhotos" class="arb-tab" onclick="swTab('photos')">الصور</button>
+          <button type="button" id="tbTopics" class="arb-tab" onclick="swTab('topics')">المنتدى</button>
+          <button type="button" id="tbFriends" class="arb-tab" onclick="swTab('friends')">الأصدقاء</button>
+        </div>
+        <div id="secPosts"></div>
+        <div id="secPhotos" class="hidden"></div>
+        <div id="secTopics" class="hidden"></div>
+        <div id="secFriends" class="hidden"></div>
+      </div>
+    </div>
+    <div id="arb-footer"></div>
+  </div>
+
+  <script type="module">
+    import ArabiyoonCore from "./core.js";
+    const { ref, set, update, remove, onValue } = ArabiyoonCore.dbRefs;
+    const esc = (s) => ArabiyoonCore.escapeHtml(s);
+
+    let viewedUid = null, vProf = null, fStatus = "none", isBlocked = false;
+    let usersMap = {}, onlineMap = {}, friendsCache = [];
+
+    window.zoomEl = (el) => { el.classList.toggle("arb-zoom-img"); document.body.style.overflow = el.classList.contains("arb-zoom-img") ? "hidden" : "auto"; };
+    window.swHub = (k) => {
+      document.getElementById("htLvl").classList.toggle("active", k === "lvl");
+      document.getElementById("htMed").classList.toggle("active", k === "med");
+      document.getElementById("hpLvl").classList.toggle("hidden", k !== "lvl");
+      document.getElementById("hpMed").classList.toggle("hidden", k !== "med");
+    };
+    window.swTab = (k) => {
+      ["posts", "photos", "topics", "friends"].forEach((t) => {
+        const cap = t[0].toUpperCase() + t.slice(1);
+        document.getElementById("tb" + cap).classList.toggle("active", k === t);
+        document.getElementById("st" + cap).classList.toggle("active", k === t);
+        document.getElementById("sec" + cap).classList.toggle("hidden", k !== t);
+      });
+    };
+
+    ArabiyoonCore.init({
+      pageType: "app", activePage: "profile",
+      onReady: () => {
+        viewedUid = new URLSearchParams(window.location.search).get("uid") || ArabiyoonCore.currentUser.uid;
+        document.getElementById("profWrap").classList.remove("hidden");
+        const isOwn = viewedUid === ArabiyoonCore.currentUser.uid;
+
+        onValue(ref(ArabiyoonCore.db, "online/" + viewedUid), (s) => document.getElementById("onPill").classList.toggle("hidden", !s.exists()));
+        onValue(ref(ArabiyoonCore.db, "users"), (s) => { usersMap = s.val() || {}; drawFriends(); });
+        onValue(ref(ArabiyoonCore.db, "online"), (s) => { onlineMap = s.val() || {}; drawFriends(); });
+
+        if (!isOwn) {
+          onValue(ref(ArabiyoonCore.db, `friends/${ArabiyoonCore.currentUser.uid}/${viewedUid}`), (s) => { fStatus = s.exists() ? ((s.val() || {}).status || "accepted") : "none"; drawActions(false); });
+          onValue(ref(ArabiyoonCore.db, `blocks/${ArabiyoonCore.currentUser.uid}/${viewedUid}`), (s) => { isBlocked = !!(s.exists() && s.val()); drawActions(false); });
+        }
+
+        onValue(ref(ArabiyoonCore.db, "users/" + viewedUid), (snap) => {
+          if (!snap.exists()) { document.getElementById("nameSlot").innerText = "عضو غير موجود"; return; }
+          vProf = snap.val();
+          const tier = ArabiyoonCore.getVipTierInfo(vProf);
+          const vip = ArabiyoonCore.getUserVip(vProf);
+
+          const hero = document.getElementById("profHero");
+          hero.className = "arb-card arb-prof-hero";
+          const rib = document.getElementById("vipRibbon");
+          if (tier) {
+            hero.classList.add(tier.profileClass);
+            if (tier.key === "royal" && vip.profileTheme) hero.classList.add(vip.profileTheme);
+            rib.className = `arb-ribbon rb-${tier.key}`;
+            rib.innerText = tier.ribbonText;
+          } else rib.className = "arb-ribbon hidden";
+
+          document.getElementById("avBox").className = "arb-big-av " + ArabiyoonCore.getVipFrameClass(vProf);
+          document.getElementById("avImg").src = vProf.avatar || ArabiyoonCore.DEFAULT_AVATAR;
+          document.getElementById("crownSlot").innerHTML = ArabiyoonCore.renderVipCrown(vProf);
+          document.getElementById("lvlSlot").innerHTML = ArabiyoonCore.renderLevelBadge(vProf.points);
+
+          const cov = document.getElementById("covImg");
+          if (vProf.coverUrl) { cov.src = vProf.coverUrl; cov.classList.remove("hidden"); } else cov.classList.add("hidden");
+
+          document.getElementById("nameSlot").innerHTML = `<span style="${ArabiyoonCore.getCustomNameStyle(vProf)}">${esc(vProf.name || "عضو")}</span> ${ArabiyoonCore.renderVipBadge(vProf)}`;
+          const tSlot = document.getElementById("titleSlot");
+          if (tier && tier.canCustomTitle && vip && vip.royalTitle) { tSlot.className = "arb-title-pill"; tSlot.innerText = `${tier.icon} ${vip.royalTitle}`; } else tSlot.className = "hidden";
+
+          const r = viewedUid === ArabiyoonCore.ADMIN_UID ? (vProf.rank || "المؤسس") : (vProf.rank || "عضو");
+          const rEl = document.getElementById("rankSlot");
+          rEl.className = "arb-rank " + ArabiyoonCore.getRankClass(r);
+          rEl.innerText = r;
+          document.getElementById("citySlot").innerHTML = `<i class="fa-solid fa-location-dot" style="color:var(--arb-gold);"></i> ${esc(vProf.city || "العراق")}`;
+          document.getElementById("genderSlot").innerHTML = `<i class="fa-solid ${vProf.gender==='أنثى'?'fa-venus':'fa-mars'}" style="color:var(--arb-gold);"></i> ${esc(vProf.gender || "ذكر")}`;
+          document.getElementById("joinSlot").innerHTML = vProf.createdAt ? `<i class="fa-regular fa-calendar" style="color:var(--arb-gold);"></i> ${new Date(vProf.createdAt).toLocaleDateString("ar-IQ",{year:"numeric",month:"short"})}` : "عضو";
+          document.getElementById("bioSlot").innerText = vProf.bio || "مرحباً بكم في ملفي الشخصي على منصة العربيون";
+
+          const lvl = ArabiyoonCore.getLevelInfo(vProf.points);
+          document.getElementById("lvlTitle").innerText = `${lvl.honorIcon} Lv.${lvl.level} • ${lvl.honorTitle}`;
+          document.getElementById("ptsTitle").innerText = `${lvl.currentPts} نقطة`;
+          document.getElementById("lvlFill").style.width = lvl.progressPct + "%";
+          document.getElementById("lvlSub").innerText = lvl.isMax ? "وصلت للحد الأقصى (Lv.100) 👑" : `التقدم ${lvl.progressPct}% • باقي ${lvl.remainingPts} نقطة للمستوى التالي`;
+
+          document.getElementById("tierSummary").innerHTML = tier
+            ? `<div class="arb-info-note" style="color:var(--arb-gold); margin-bottom:8px;"><strong>${tier.icon} ${tier.fullName}</strong> • ${vip.expiresAt > 0 ? "ينتهي: " + ArabiyoonCore.formatTime(vip.expiresAt) : "دائم ♾️"}</div>`
+            : `<div class="arb-info-note" style="margin-bottom:8px;">حساب عادي ${isOwn ? `— <a href="vip.html" style="color:var(--arb-gold); font-weight:900;">ترقية إلى VIP 👑</a>` : ""}</div>`;
+          document.getElementById("medalsSlot").innerHTML = ArabiyoonCore.renderUserMedals(vProf) || `<div class="arb-info-note">لا توجد أوسمة بعد</div>`;
+          drawActions(isOwn);
+        });
+
+        onValue(ref(ArabiyoonCore.db, "posts"), (s) => {
+          const arr = []; if (s.exists()) s.forEach((c) => { const v = c.val(); if (v && v.authorUid === viewedUid) arr.push({ id: c.key, ...v }); });
+          arr.sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0));
+          document.getElementById("cPosts").innerText = arr.length;
+          document.getElementById("secPosts").innerHTML = arr.length ? arr.map((p) => `
+            <div class="arb-item-card">
+              <div style="font-size:10.5px; color:var(--arb-text-muted); margin-bottom:5px;">${ArabiyoonCore.formatRelativeTime(p.timestamp)}</div>
+              ${p.text ? `<div style="font-size:13.5px; line-height:1.65;">${esc(p.text)}</div>` : ""}
+              ${p.imageUrl ? `<img src="${p.imageUrl}" style="width:100%; max-height:240px; object-fit:cover; border-radius:11px; margin-top:6px; cursor:pointer;" onclick="zoomEl(this)">` : ""}
+            </div>`).join("") : `<div class="arb-info-note">لا توجد منشورات بعد</div>`;
+        });
+
+        onValue(ref(ArabiyoonCore.db, "gallery"), (s) => {
+          const arr = []; if (s.exists()) s.forEach((c) => { const v = c.val(); if (v && v.authorUid === viewedUid) arr.push({ id: c.key, ...v }); });
+          document.getElementById("cPhotos").innerText = arr.length;
+          document.getElementById("secPhotos").innerHTML = arr.length ? `<div class="arb-grid-2">${arr.map((g) => `<a href="upload-photo.html?id=${g.id}" style="text-decoration:none;"><img src="${g.imageUrl}" style="width:100%; height:135px; object-fit:cover; border-radius:12px; display:block;"></a>`).join("")}</div>` : `<div class="arb-info-note">لا توجد صور بعد</div>`;
+        });
+
+        onValue(ref(ArabiyoonCore.db, "topics"), (s) => {
+          const arr = []; if (s.exists()) s.forEach((c) => { const v = c.val(); if (v && v.authorUid === viewedUid) arr.push({ id: c.key, ...v }); });
+          document.getElementById("cTopics").innerText = arr.length;
+          document.getElementById("secTopics").innerHTML = arr.length ? arr.map((t) => `<a href="topic.html?id=${t.id}" class="arb-item-card" style="display:block; text-decoration:none;"><div style="font-size:14px; font-weight:900; color:var(--arb-gold);">${esc(t.title)}</div><div style="font-size:11px; color:var(--arb-text-muted); margin-top:4px;">${ArabiyoonCore.formatRelativeTime(t.timestamp)}</div></a>`).join("") : `<div class="arb-info-note">لا توجد مواضيع بعد</div>`;
+        });
+
+        onValue(ref(ArabiyoonCore.db, "friends/" + viewedUid), (s) => {
+          friendsCache = []; if (s.exists()) s.forEach((c) => { const v = c.val(); if (v && (!v.status || v.status === "accepted")) friendsCache.push({ uid: c.key, ...v }); });
+          document.getElementById("cFriends").innerText = friendsCache.length;
+          drawFriends();
+        });
+      }
+    });
+
+    function drawFriends() {
+      const box = document.getElementById("secFriends"); if (!box) return;
+      box.innerHTML = friendsCache.length ? friendsCache.map((f) => {
+        const live = usersMap[f.uid] || {};
+        return `<a href="profile.html?uid=${f.uid}" class="arb-item-card arb-row-between" style="text-decoration:none;"><div class="arb-flex"><div class="arb-av-frame ${ArabiyoonCore.getVipFrameClass(live)}" style="width:40px; height:40px;"><img src="${live.avatar || f.avatar || ArabiyoonCore.DEFAULT_AVATAR}"></div><div><div style="font-size:13.5px; font-weight:900; ${ArabiyoonCore.getCustomNameStyle(live)}">${esc(live.name || f.name || "عضو")}</div><div style="font-size:10.5px; color:${onlineMap[f.uid]?'#10b981':'var(--arb-text-muted)'};">${onlineMap[f.uid]?'متصل الآن':'غير متصل'}</div></div></div><i class="fa-solid fa-chevron-left" style="color:var(--arb-gold);"></i></a>`;
+      }).join("") : `<div class="arb-info-note">لا يوجد أصدقاء حالياً</div>`;
+    }
+
+    function drawActions(isOwn) {
+      const box = document.getElementById("actBtns");
+      if (isOwn) {
+        box.innerHTML = `<a href="edit-profile.html" class="arb-btn arb-btn-gold"><i class="fa-solid fa-pen"></i> تعديل الملف</a><a href="vip.html" class="arb-btn arb-btn-ghost"><i class="fa-solid fa-crown"></i> الترقية VIP</a><a href="photos.html" class="arb-btn arb-btn-ghost"><i class="fa-solid fa-camera"></i> رفع صورة</a>`;
+        return;
+      }
+      let fBtn = `<button type="button" class="arb-btn arb-btn-emerald" onclick="frAct('send')"><i class="fa-solid fa-user-plus"></i> صداقة</button>`;
+      if (fStatus === "accepted") fBtn = `<button type="button" class="arb-btn arb-btn-ghost" onclick="frAct('del')"><i class="fa-solid fa-user-check"></i> أصدقاء ✓</button>`;
+      else if (fStatus === "pending_sent") fBtn = `<button type="button" class="arb-btn arb-btn-ghost" onclick="frAct('del')"><i class="fa-solid fa-clock"></i> بانتظار القبول</button>`;
+      else if (fStatus === "pending_received") fBtn = `<button type="button" class="arb-btn arb-btn-emerald" onclick="frAct('accept')"><i class="fa-solid fa-check"></i> قبول الصداقة</button>`;
+
+      box.innerHTML = `
+        <a href="messages.html?uid=${viewedUid}" class="arb-btn arb-btn-gold"><i class="fa-solid fa-envelope"></i> مراسلة</a>
+        ${fBtn}
+        ${viewedUid !== ArabiyoonCore.ADMIN_UID ? `<button type="button" class="arb-btn ${isBlocked?'arb-btn-emerald':'arb-btn-danger'}" onclick="blkAct()"><i class="fa-solid ${isBlocked?'fa-unlock':'fa-ban'}"></i> ${isBlocked?'فك الحظر':'حظر'}</button>` : ""}
+      `;
+    }
+
+    window.blkAct = async () => { if (isBlocked) await ArabiyoonCore.unblockUser(viewedUid, vProf?.name); else await ArabiyoonCore.blockUser(viewedUid, vProf?.name); };
+    window.frAct = async (a) => {
+      const myUid = ArabiyoonCore.currentUser.uid;
+      if (a === "del") { if (!confirm("تأكيد؟")) return; await remove(ref(ArabiyoonCore.db, `friends/${myUid}/${viewedUid}`)); await remove(ref(ArabiyoonCore.db, `friends/${viewedUid}/${myUid}`)); }
+      else if (a === "accept") { await update(ref(ArabiyoonCore.db, `friends/${myUid}/${viewedUid}`), { status: "accepted" }); await update(ref(ArabiyoonCore.db, `friends/${viewedUid}/${myUid}`), { status: "accepted" }); ArabiyoonCore.showToast("أصبحتما أصدقاء ✓"); }
+      else if (a === "send") {
+        const now = Date.now();
+        await set(ref(ArabiyoonCore.db, `friends/${myUid}/${viewedUid}`), { uid: viewedUid, name: vProf.name, avatar: vProf.avatar, status: "pending_sent", addedAt: now });
+        await set(ref(ArabiyoonCore.db, `friends/${viewedUid}/${myUid}`), { uid: myUid, name: ArabiyoonCore.userProfile.name, avatar: ArabiyoonCore.userProfile.avatar, status: "pending_received", addedAt: now });
+        await ArabiyoonCore.sendNotification(viewedUid, "friend", `أرسل لك ${ArabiyoonCore.userProfile.name} طلب صداقة`, "user-friends.html?tab=requests");
+        ArabiyoonCore.showToast("تم إرسال طلب الصداقة ✓");
+      }
+    };
+  </script>
+</body>
+</html>

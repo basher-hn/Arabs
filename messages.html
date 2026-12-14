@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <title>الرسائل الخاصة • العربيون</title>
+  <style>
+    .arb-thread-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px; margin: 8px 0; border-radius: 14px; background: var(--arb-surface-soft); border: 1px solid var(--arb-border-subtle); cursor: pointer; }
+    .arb-thread-row.unread { border-right: 4px solid var(--arb-gold); background: rgba(245,208,97,0.1); }
+    .arb-pm-stage { height: 370px; overflow-y: auto; -webkit-overflow-scrolling: touch; padding: 10px; border-radius: 14px; background: var(--arb-input-bg); border: 1px solid var(--arb-border-subtle); margin: 10px 0; display: flex; flex-direction: column; gap: 8px; }
+    .arb-pm-bub { max-width: 82%; padding: 9px 12px; border-radius: 14px; font-size: 13.5px; line-height: 1.55; word-wrap: break-word; }
+    .arb-pm-bub.out { align-self: flex-start; background: linear-gradient(135deg, #f5d061, #c9971c); color: #090d16; font-weight: 700; }
+    .arb-pm-bub.in  { align-self: flex-end; background: var(--arb-surface-2); border: 1px solid var(--arb-border); color: var(--arb-text); }
+    .arb-pm-meta { font-size: 10px; opacity: 0.78; margin-top: 4px; text-align: left; }
+  </style>
+</head>
+<body>
+  <div class="arb-shell">
+    <div id="arb-header"></div>
+    <div id="pmWrap" class="hidden">
+      <!-- قائمة المحادثات -->
+      <div id="threadsView" class="arb-card">
+        <div class="arb-section-head">
+          <span><i class="fa-solid fa-envelope" style="margin-left:6px;"></i> الرسائل الخاصة</span>
+          <span id="thCnt" style="font-size:11.5px; color:var(--arb-text-muted);">0 محادثة</span>
+        </div>
+        <select id="newChatSel" class="arb-select" onchange="startNewChat()"><option value="">+ بدء محادثة جديدة مع عضو...</option></select>
+        <div id="threadsList"><div class="arb-info-note">جاري التحميل...</div></div>
+      </div>
+
+      <!-- المحادثة المباشرة -->
+      <div id="chatView" class="arb-card hidden">
+        <div class="arb-row-between" style="padding-bottom:10px; border-bottom:1px solid var(--arb-border);">
+          <div class="arb-flex">
+            <img id="pAv" src="https://i.imgur.com/3VuCLtW.png" style="width:42px; height:42px; border-radius:12px; object-fit:cover; border:2px solid var(--arb-gold);">
+            <div>
+              <a id="pName" href="profile.html" style="font-size:14.5px; font-weight:900; text-decoration:none; color:var(--arb-gold);">عضو</a>
+              <div id="pStat" style="font-size:11px; color:var(--arb-text-muted);">محادثة خاصة</div>
+            </div>
+          </div>
+          <div class="arb-flex">
+            <button type="button" id="blkBtn" class="arb-icon-btn" style="color:var(--arb-crimson);" onclick="toggleBlk()" title="حظر"><i class="fa-solid fa-ban"></i></button>
+            <button type="button" class="arb-icon-btn" onclick="backThreads()" title="رجوع"><i class="fa-solid fa-arrow-left"></i></button>
+          </div>
+        </div>
+
+        <div id="pmStage" class="arb-pm-stage"></div>
+        <div id="blkNote" class="arb-info-note hidden" style="color:var(--arb-crimson); margin:6px 0;"></div>
+
+        <div id="pmComp" class="arb-flex">
+          <input type="file" id="pmImgFile" accept="image/*" class="hidden" onchange="sendPmImg()">
+          <button type="button" class="arb-icon-btn" onclick="document.getElementById('pmImgFile').click()"><i class="fa-solid fa-camera"></i></button>
+          <input type="text" id="pmInp" class="arb-input" style="flex:1; margin:0;" placeholder="اكتب رسالتك..." onkeydown="if(event.key==='Enter')sendPm()">
+          <button type="button" class="arb-btn arb-btn-gold" onclick="sendPm()"><i class="fa-solid fa-paper-plane"></i></button>
+        </div>
+      </div>
+    </div>
+    <div id="arb-footer"></div>
+  </div>
+  <script type="module">
+    import ArabiyoonCore from "./core.js";
+    const { ref, set, push, get, update, onValue } = ArabiyoonCore.dbRefs;
+    const esc = (s) => ArabiyoonCore.escapeHtml(s);
+    let usersMap = {}, onlineMap = {}, partnerUid = null, roomUnsub = null, iBlk = false, pBlk = false;
+
+    ArabiyoonCore.init({
+      pageType: "app", activePage: "messages",
+      onReady: async () => {
+        document.getElementById("pmWrap").classList.remove("hidden");
+        const uSnap = await get(ref(ArabiyoonCore.db, "users"));
+        let opts = `<option value="">+ بدء محادثة جديدة مع عضو...</option>`;
+        if (uSnap.exists()) uSnap.forEach((c) => {
+          const v = c.val(); if (!v) return;
+          usersMap[c.key] = { uid: c.key, ...v };
+          if (c.key !== ArabiyoonCore.currentUser.uid && !v.banned) opts += `<option value="${c.key}">${esc(v.name || "عضو")}</option>`;
+        });
+        document.getElementById("newChatSel").innerHTML = opts;
+        onValue(ref(ArabiyoonCore.db, "online"), (s) => { onlineMap = s.val() || {}; updatePartnerStat(); });
+
+        const myUid = ArabiyoonCore.currentUser.uid;
+        onValue(ref(ArabiyoonCore.db, "privateMessages"), (snap) => {
+          const threads = [];
+          if (snap.exists()) snap.forEach((r) => {
+            const parts = (r.key || "").split("_");
+            if (parts.includes(myUid)) {
+              const other = parts[0] === myUid ? parts[1] : parts[0];
+              let last = null, unread = 0;
+              r.forEach((m) => {
+                const v = m.val(); if (!v) return;
+                if (!last || (v.timestamp || 0) > (last.timestamp || 0)) last = v;
+                if (v.senderUid !== myUid && !v.read) unread++;
+              });
+              if (last) threads.push({ other, last, unread });
+            }
+          });
+          threads.sort((a, b) => (b.last.timestamp || 0) - (a.last.timestamp || 0));
+          document.getElementById("thCnt").innerText = `${threads.length} محادثة`;
+          document.getElementById("threadsList").innerHTML = threads.length ? threads.map((t) => {
+            const u = usersMap[t.other] || {};
+            return `
+              <div class="arb-thread-row ${t.unread?'unread':''}" onclick="openRoom('${t.other}')">
+                <div class="arb-flex" style="min-width:0; flex:1;">
+                  <div class="arb-av-frame ${ArabiyoonCore.getVipFrameClass(u)}" style="width:44px; height:44px;">
+                    ${ArabiyoonCore.renderVipCrown(u)}
+                    <img src="${u.avatar || ArabiyoonCore.DEFAULT_AVATAR}">
+                  </div>
+                  <div style="min-width:0; flex:1;">
+                    <div style="font-size:14px; font-weight:900; ${ArabiyoonCore.getCustomNameStyle(u)}">${esc(u.name || "عضو")} ${ArabiyoonCore.renderVipBadge(u)}</div>
+                    <div style="font-size:11.5px; color:var(--arb-text-muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${esc(t.last.text || "📷 صورة")}</div>
+                  </div>
+                </div>
+                <div style="text-align:left;">
+                  <div style="font-size:10px; color:var(--arb-text-muted);">${ArabiyoonCore.formatRelativeTime(t.last.timestamp)}</div>
+                  ${t.unread ? `<span style="display:inline-block; margin-top:4px; background:var(--arb-gold); color:#090d16; border-radius:999px; padding:1px 7px; font-size:10px; font-weight:900;">${t.unread}</span>` : ""}
+                </div>
+              </div>`;
+          }).join("") : `<div class="arb-info-note">لا توجد محادثات خاصة بعد</div>`;
+        });
+
+        const tUid = new URLSearchParams(window.location.search).get("uid");
+        if (tUid && tUid !== myUid) openRoom(tUid);
+      }
+    });
+
+    window.startNewChat = () => { const v = document.getElementById("newChatSel").value; if (v) { document.getElementById("newChatSel").value = ""; openRoom(v); } };
+    function updatePartnerStat() {
+      if (!partnerUid) return;
+      document.getElementById("pStat").innerHTML = onlineMap[partnerUid] ? `<span style="color:#10b981;">● متصل الآن</span>` : "غير متصل";
+    }
+    function updateBlkUi() {
+      const c = document.getElementById("pmComp"), n = document.getElementById("blkNote");
+      if (iBlk || pBlk) { c.classList.add("hidden"); n.classList.remove("hidden"); n.innerText = iBlk ? "قمت بحظر هذا المستخدم" : "لا يمكنك مراسلة هذا المستخدم حالياً"; }
+      else { c.classList.remove("hidden"); n.classList.add("hidden"); }
+    }
+    window.toggleBlk = async () => { if (!partnerUid) return; if (iBlk) await ArabiyoonCore.unblockUser(partnerUid, usersMap[partnerUid]?.name); else await ArabiyoonCore.blockUser(partnerUid, usersMap[partnerUid]?.name); };
+    window.backThreads = () => { if (roomUnsub) { roomUnsub(); roomUnsub = null; } partnerUid = null; document.getElementById("chatView").classList.add("hidden"); document.getElementById("threadsView").classList.remove("hidden"); };
+
+    window.openRoom = (uid) => {
+      if (roomUnsub) roomUnsub();
+      partnerUid = uid;
+      const myUid = ArabiyoonCore.currentUser.uid;
+      const room = [myUid, uid].sort().join("_");
+      const u = usersMap[uid] || {};
+      document.getElementById("pAv").src = u.avatar || ArabiyoonCore.DEFAULT_AVATAR;
+      document.getElementById("pName").innerText = u.name || "عضو";
+      document.getElementById("pName").href = "profile.html?uid=" + uid;
+      document.getElementById("blkBtn").classList.toggle("hidden", uid === ArabiyoonCore.ADMIN_UID);
+      updatePartnerStat();
+      onValue(ref(ArabiyoonCore.db, `blocks/${myUid}/${uid}`), (s) => { iBlk = !!(s.exists() && s.val()); updateBlkUi(); });
+      onValue(ref(ArabiyoonCore.db, `blocks/${uid}/${myUid}`), (s) => { pBlk = !!(s.exists() && s.val()); updateBlkUi(); });
+
+      document.getElementById("threadsView").classList.add("hidden");
+      document.getElementById("chatView").classList.remove("hidden");
+
+      roomUnsub = onValue(ref(ArabiyoonCore.db, "privateMessages/" + room), async (snap) => {
+        const box = document.getElementById("pmStage");
+        if (!snap.exists()) { box.innerHTML = `<div class="arb-info-note">ابدأ المحادثة الآن...</div>`; return; }
+        const arr = [], reads = {};
+        snap.forEach((c) => {
+          const v = c.val(); if (!v) return;
+          arr.push(v);
+          if (v.senderUid !== myUid && !v.read) reads[`privateMessages/${room}/${c.key}/read`] = true;
+        });
+        if (Object.keys(reads).length) await update(ref(ArabiyoonCore.db), reads);
+        arr.sort((a, b) => (a.timestamp || 0) - (b.timestamp || 0));
+        box.innerHTML = arr.map((m) => `
+          <div class="arb-pm-bub ${m.senderUid===myUid?'out':'in'}">
+            ${m.text ? `<div>${esc(m.text)}</div>` : ""}
+            ${m.imageUrl ? `<img src="${m.imageUrl}" style="max-width:100%; max-height:200px; border-radius:10px; margin-top:4px; display:block;">` : ""}
+            <div class="arb-pm-meta">${ArabiyoonCore.formatTime(m.timestamp)} ${m.senderUid===myUid ? (m.read ? "✓✓" : "✓") : ""}</div>
+          </div>`).join("");
+        box.scrollTop = box.scrollHeight;
+      });
+    };
+
+    window.sendPmImg = async () => {
+      const f = document.getElementById("pmImgFile").files[0]; if (!f || !partnerUid) return;
+      try { const url = await ArabiyoonCore.uploadImage(f); await pushPm("", url); } catch (e) { ArabiyoonCore.showToast("فشل رفع الصورة"); }
+      document.getElementById("pmImgFile").value = "";
+    };
+    async function pushPm(text, imageUrl) {
+      const myUid = ArabiyoonCore.currentUser.uid;
+      const room = [myUid, partnerUid].sort().join("_");
+      const mRef = push(ref(ArabiyoonCore.db, "privateMessages/" + room));
+      await set(mRef, { id: mRef.key, senderUid: myUid, senderName: ArabiyoonCore.userProfile.name, senderAvatar: ArabiyoonCore.userProfile.avatar, receiverUid: partnerUid, text, imageUrl: imageUrl || "", read: false, timestamp: Date.now() });
+    }
+    window.sendPm = async () => {
+      if (!partnerUid || iBlk || pBlk) return;
+      const inp = document.getElementById("pmInp"); const txt = inp.value.trim(); if (!txt) return;
+      inp.value = ""; await pushPm(txt, "");
+    };
+  </script>
+</body>
+</html>

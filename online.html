@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <title>المتواجدون الآن • العربيون</title>
+</head>
+<body>
+  <div class="arb-shell">
+    <div id="arb-header"></div>
+    <div id="onWrap" class="hidden">
+      <div class="arb-card">
+        <div class="arb-section-head">
+          <span><i class="fa-solid fa-tower-broadcast" style="color:#10b981; margin-left:6px;"></i> المتواجدون الآن في الديوان</span>
+          <span id="onCnt" style="font-size:12px; color:#10b981;">0 متصل</span>
+        </div>
+        <input type="text" id="onSearch" class="arb-input" placeholder="ابحث عن متصل..." oninput="drawOn()">
+      </div>
+      <div id="onList"><div class="arb-card arb-info-note">جاري الفحص...</div></div>
+    </div>
+    <div id="arb-footer"></div>
+  </div>
+  <script type="module">
+    import ArabiyoonCore from "./core.js";
+    const { ref, onValue } = ArabiyoonCore.dbRefs;
+    const esc = (s) => ArabiyoonCore.escapeHtml(s);
+    let usersMap = {}, onlineMap = {};
+
+    ArabiyoonCore.init({
+      pageType: "app", activePage: "online",
+      onReady: () => {
+        document.getElementById("onWrap").classList.remove("hidden");
+        onValue(ref(ArabiyoonCore.db, "users"), (s) => { usersMap = s.val() || {}; drawOn(); });
+        onValue(ref(ArabiyoonCore.db, "online"), (s) => { onlineMap = s.val() || {}; drawOn(); });
+      }
+    });
+
+    window.drawOn = () => {
+      const q = (document.getElementById("onSearch").value || "").trim().toLowerCase();
+      const list = Object.keys(onlineMap).map((uid) => ({ uid, ...(usersMap[uid] || {}), ...(onlineMap[uid] || {}) }))
+        .filter((u) => !q || (u.name || "").toLowerCase().includes(q));
+      document.getElementById("onCnt").innerText = `${list.length} متصل`;
+      const box = document.getElementById("onList");
+      if (!list.length) { box.innerHTML = `<div class="arb-card arb-info-note">لا يوجد متصلون مطابقون حالياً</div>`; return; }
+      box.innerHTML = list.map((u) => `
+        <div class="arb-card ${ArabiyoonCore.getVipCardClass(u)}">
+          <div class="arb-row-between">
+            <div class="arb-flex" style="min-width:0; flex:1;">
+              <a href="profile.html?uid=${u.uid}" class="arb-av-frame ${ArabiyoonCore.getVipFrameClass(u)}" style="width:48px; height:48px;">
+                ${ArabiyoonCore.renderVipCrown(u)}
+                <img src="${u.avatar || ArabiyoonCore.DEFAULT_AVATAR}">
+                ${ArabiyoonCore.renderLevelBadge(u.points)}
+              </a>
+              <div style="min-width:0;">
+                <a href="profile.html?uid=${u.uid}" style="font-size:14.5px; font-weight:900; text-decoration:none; ${ArabiyoonCore.getCustomNameStyle(u)}">${esc(u.name || "عضو")}</a>
+                ${ArabiyoonCore.renderVipBadge(u)}
+                <div style="font-size:11px; color:var(--arb-text-muted); margin-top:2px;"><span class="arb-rank ${ArabiyoonCore.getRankClass(u.rank)}">${esc(u.rank || "عضو")}</span> • ${esc(u.city || "العراق")}</div>
+              </div>
+            </div>
+            <div class="arb-flex">
+              <a href="messages.html?uid=${u.uid}" class="arb-btn arb-btn-gold" style="padding:7px 11px; font-size:11.5px;"><i class="fa-solid fa-envelope"></i></a>
+              <a href="profile.html?uid=${u.uid}" class="arb-btn arb-btn-ghost" style="padding:7px 11px; font-size:11.5px;"><i class="fa-solid fa-user"></i></a>
+            </div>
+          </div>
+        </div>`).join("");
+    };
+  </script>
+</body>
+</html>

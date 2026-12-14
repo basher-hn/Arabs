@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <title>لوحة الشرف والمتصدرون • العربيون</title>
+  <style>
+    .arb-podium { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 12px 0; align-items: end; text-align: center; }
+    .arb-pod-card { background: var(--arb-surface-soft); border: 1px solid var(--arb-border); border-radius: 16px; padding: 12px 6px; }
+    .arb-pod-card.first { border: 2px solid #f5d061; background: linear-gradient(180deg, rgba(245,208,97,0.2), rgba(17,24,39,0.9)); transform: translateY(-6px); }
+    .arb-pod-rank { font-size: 22px; margin-bottom: 4px; }
+    .arb-lb-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px; margin: 8px 0; border-radius: 14px; background: var(--arb-surface-soft); border: 1px solid var(--arb-border-subtle); }
+    .arb-lb-num { width: 28px; height: 28px; border-radius: 9px; background: var(--arb-surface); color: var(--arb-gold); font-weight: 900; font-size: 12.5px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+  </style>
+</head>
+<body>
+  <div class="arb-shell">
+    <div id="arb-header"></div>
+    <div id="lbWrap" class="hidden">
+      <div class="arb-card">
+        <div class="arb-section-head">
+          <span><i class="fa-solid fa-trophy" style="margin-left:6px;"></i> لوحة الشرف ومتصدرو العربيون</span>
+          <span style="font-size:11px; color:var(--arb-text-muted);">حسب النقاط والمستوى</span>
+        </div>
+        <div id="podiumBox" class="arb-podium"></div>
+        <div id="lbList"></div>
+      </div>
+    </div>
+    <div id="arb-footer"></div>
+  </div>
+  <script type="module">
+    import ArabiyoonCore from "./core.js";
+    const { ref, onValue } = ArabiyoonCore.dbRefs;
+    const esc = (s) => ArabiyoonCore.escapeHtml(s);
+
+    ArabiyoonCore.init({
+      pageType: "app", activePage: "leaderboard",
+      onReady: () => {
+        document.getElementById("lbWrap").classList.remove("hidden");
+        onValue(ref(ArabiyoonCore.db, "users"), (snap) => {
+          const list = [];
+          if (snap.exists()) snap.forEach((c) => { const v = c.val(); if (v && !v.banned) list.push({ uid: c.key, ...v }); });
+          list.sort((a, b) => (Number(b.points) || 0) - (Number(a.points) || 0));
+
+          const top3 = list.slice(0, 3);
+          const order = [top3[1], top3[0], top3[2]];
+          const medals = ["🥈", "🥇", "🥉"];
+          document.getElementById("podiumBox").innerHTML = order.map((u, idx) => {
+            if (!u) return `<div></div>`;
+            const lvl = ArabiyoonCore.getLevelInfo(u.points).level;
+            return `
+              <a href="profile.html?uid=${u.uid}" class="arb-pod-card ${idx===1?'first':''}" style="text-decoration:none;">
+                <div class="arb-pod-rank">${medals[idx]}</div>
+                <div class="arb-av-frame ${ArabiyoonCore.getVipFrameClass(u)}" style="margin:0 auto 6px auto; width:50px; height:50px;">
+                  ${ArabiyoonCore.renderVipCrown(u)}
+                  <img src="${u.avatar || ArabiyoonCore.DEFAULT_AVATAR}">
+                </div>
+                <div style="font-size:12.5px; font-weight:900; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; ${ArabiyoonCore.getCustomNameStyle(u)}">${esc(u.name || "عضو")}</div>
+                <div style="font-size:11px; color:var(--arb-gold); font-weight:800; margin-top:2px;">Lv.${lvl} • ${Number(u.points)||0}</div>
+              </a>`;
+          }).join("");
+
+          document.getElementById("lbList").innerHTML = list.slice(3, 30).map((u, idx) => {
+            const lvl = ArabiyoonCore.getLevelInfo(u.points).level;
+            return `
+              <a href="profile.html?uid=${u.uid}" class="arb-lb-row ${ArabiyoonCore.getVipCardClass(u)}" style="text-decoration:none;">
+                <div class="arb-flex" style="min-width:0; flex:1;">
+                  <div class="arb-lb-num">#${idx + 4}</div>
+                  <div class="arb-av-frame ${ArabiyoonCore.getVipFrameClass(u)}" style="width:40px; height:40px;">
+                    <img src="${u.avatar || ArabiyoonCore.DEFAULT_AVATAR}">
+                  </div>
+                  <div style="min-width:0;">
+                    <div style="font-size:13.5px; font-weight:900; ${ArabiyoonCore.getCustomNameStyle(u)}">${esc(u.name || "عضو")} ${ArabiyoonCore.renderVipBadge(u)}</div>
+                    <div style="font-size:11px; color:var(--arb-text-muted);">${esc(u.rank || "عضو")}</div>
+                  </div>
+                </div>
+                <div style="text-align:left; flex-shrink:0;">
+                  <div style="font-size:12.5px; font-weight:900; color:var(--arb-gold);">Lv.${lvl}</div>
+                  <div style="font-size:10.5px; color:var(--arb-text-muted);">${Number(u.points)||0} نقطة</div>
+                </div>
+              </a>`;
+          }).join("") || `<div class="arb-info-note">المنافسة بدأت للتو!</div>`;
+        });
+      }
+    });
+  </script>
+</body>
+</html>

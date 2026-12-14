@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <title>دليل الأعضاء • العربيون</title>
+  <style>
+    .arb-tabs { display: flex; gap: 4px; background: var(--arb-surface-soft); padding: 4px; border-radius: 13px; margin-top: 8px; }
+    .arb-tab { flex: 1; padding: 8px 2px; border: none; border-radius: 10px; background: transparent; color: var(--arb-text-muted); font-size: 11px; font-weight: 800; cursor: pointer; }
+    .arb-tab.active { background: linear-gradient(135deg, #f5d061, #c9971c); color: #090d16; }
+    .arb-u-card { background: var(--arb-surface); border: 1px solid var(--arb-border); border-right: 4px solid var(--arb-gold); border-radius: 16px; padding: 12px; margin: 10px 0; }
+    .arb-u-acts { display: flex; gap: 6px; margin-top: 10px; padding-top: 9px; border-top: 1px dashed var(--arb-border-subtle); }
+    .arb-u-acts .arb-btn { flex: 1; padding: 7px 4px; font-size: 11.5px; }
+  </style>
+</head>
+<body>
+  <div class="arb-shell">
+    <div id="arb-header"></div>
+    <div id="mWrap" class="hidden">
+      <div class="arb-card">
+        <div class="arb-section-head">
+          <span><i class="fa-solid fa-users" style="margin-left:6px;"></i> دليل أعضاء العربيون</span>
+          <span id="mCnt" style="font-size:11.5px; color:var(--arb-text-muted);">0 عضو</span>
+        </div>
+        <input type="text" id="mSearch" class="arb-input" placeholder="ابحث بالاسم أو المدينة أو الرتبة..." oninput="drawM()">
+        <div class="arb-tabs">
+          <button type="button" id="fAll" class="arb-tab active" onclick="setF('all')">الكل</button>
+          <button type="button" id="fOn" class="arb-tab" onclick="setF('online')">متصلون</button>
+          <button type="button" id="fVip" class="arb-tab" onclick="setF('vip')">VIP</button>
+          <button type="button" id="fSt" class="arb-tab" onclick="setF('staff')">الإدارة</button>
+        </div>
+      </div>
+      <div id="mList"><div class="arb-card arb-info-note">جاري التحميل...</div></div>
+    </div>
+    <div id="arb-footer"></div>
+  </div>
+  <script type="module">
+    import ArabiyoonCore from "./core.js";
+    const { ref, set, update, remove, onValue } = ArabiyoonCore.dbRefs;
+    const esc = (s) => ArabiyoonCore.escapeHtml(s);
+    let usersMap = {}, onlineMap = {}, frMap = {}, filter = "all";
+
+    ArabiyoonCore.init({
+      pageType: "app", activePage: "members",
+      onReady: () => {
+        document.getElementById("mWrap").classList.remove("hidden");
+        onValue(ref(ArabiyoonCore.db, "users"), (s) => { usersMap = s.val() || {}; drawM(); });
+        onValue(ref(ArabiyoonCore.db, "online"), (s) => { onlineMap = s.val() || {}; drawM(); });
+        onValue(ref(ArabiyoonCore.db, "friends/" + ArabiyoonCore.currentUser.uid), (s) => { frMap = s.val() || {}; drawM(); });
+      }
+    });
+
+    window.setF = (f) => {
+      filter = f;
+      [["fAll","all"],["fOn","online"],["fVip","vip"],["fSt","staff"]].forEach(([id,k]) => document.getElementById(id).classList.toggle("active", f === k));
+      drawM();
+    };
+
+    window.drawM = () => {
+      const q = (document.getElementById("mSearch").value || "").trim().toLowerCase();
+      const myUid = ArabiyoonCore.currentUser.uid;
+      let list = Object.keys(usersMap).map((uid) => ({ uid, ...usersMap[uid], isOn: !!onlineMap[uid] })).filter((u) => !u.banned || u.uid === ArabiyoonCore.ADMIN_UID);
+      document.getElementById("mCnt").innerText = `${list.length} عضو`;
+      list.sort((a, b) => (a.uid === ArabiyoonCore.ADMIN_UID ? -1 : b.uid === ArabiyoonCore.ADMIN_UID ? 1 : (b.isOn - a.isOn) || ((b.points||0) - (a.points||0))));
+      list = list.filter((u) => {
+        if (filter === "online" && !u.isOn) return false;
+        if (filter === "vip" && !ArabiyoonCore.getUserVip(u)) return false;
+        if (filter === "staff" && u.uid !== ArabiyoonCore.ADMIN_UID && !["المؤسس","المدير","أداري","مشرف"].some((k) => (u.rank||"").includes(k))) return false;
+        if (!q) return true;
+        return (u.name||"").toLowerCase().includes(q) || (u.city||"").toLowerCase().includes(q) || (u.rank||"").toLowerCase().includes(q);
+      });
+      const box = document.getElementById("mList");
+      if (!list.length) { box.innerHTML = `<div class="arb-card arb-info-note">لا توجد نتائج مطابقة</div>`; return; }
+      box.innerHTML = list.map((u) => {
+        const fr = frMap[u.uid];
+        const st = fr ? (fr.status || "accepted") : "none";
+        const fLbl = st === "accepted" ? "أصدقاء ✓" : st === "pending_sent" ? "بانتظار القبول" : st === "pending_received" ? "قبول الصداقة" : "صداقة";
+        return `
+          <div class="arb-u-card ${ArabiyoonCore.getVipCardClass(u)}">
+            <div class="arb-row-between">
+              <div class="arb-flex" style="min-width:0; flex:1;">
+                <a href="profile.html?uid=${u.uid}" class="arb-av-frame ${ArabiyoonCore.getVipFrameClass(u)}" style="width:48px; height:48px;">
+                  ${ArabiyoonCore.renderVipCrown(u)}
+                  <img src="${u.avatar || ArabiyoonCore.DEFAULT_AVATAR}">
+                  ${ArabiyoonCore.renderLevelBadge(u.points)}
+                </a>
+                <div style="min-width:0;">
+                  <a href="profile.html?uid=${u.uid}" style="font-size:14.5px; font-weight:900; text-decoration:none; ${ArabiyoonCore.getCustomNameStyle(u)}">${esc(u.name || "عضو")}</a>
+                  ${ArabiyoonCore.renderVipBadge(u)}
+                  <div style="margin-top:3px; font-size:11px; color:var(--arb-text-muted);">
+                    <span class="arb-rank ${ArabiyoonCore.getRankClass(u.rank)}">${esc(u.rank || "عضو")}</span>
+                    • ${esc(u.city || "العراق")}
+                  </div>
+                </div>
+              </div>
+              <span style="font-size:10.5px; font-weight:800; color:${u.isOn?'#10b981':'var(--arb-text-muted)'};">${u.isOn ? "● متصل" : "غير متصل"}</span>
+            </div>
+            ${u.uid !== myUid ? `
+              <div class="arb-u-acts">
+                <a href="messages.html?uid=${u.uid}" class="arb-btn arb-btn-gold"><i class="fa-solid fa-envelope"></i> مراسلة</a>
+                <a href="profile.html?uid=${u.uid}" class="arb-btn arb-btn-ghost"><i class="fa-solid fa-user"></i> الملف</a>
+                <button type="button" class="arb-btn ${st==='accepted'||st==='pending_received'?'arb-btn-emerald':'arb-btn-ghost'}" onclick="toggleFr('${u.uid}')">${fLbl}</button>
+              </div>` : ""}
+          </div>`;
+      }).join("");
+    };
+
+    window.toggleFr = async (uid) => {
+      const myUid = ArabiyoonCore.currentUser.uid, t = usersMap[uid]; if (!t) return;
+      const fr = frMap[uid], st = fr ? (fr.status || "accepted") : "none";
+      if (st === "accepted" || st === "pending_sent") {
+        if (!confirm("تأكيد الإلغاء؟")) return;
+        await remove(ref(ArabiyoonCore.db, `friends/${myUid}/${uid}`));
+        await remove(ref(ArabiyoonCore.db, `friends/${uid}/${myUid}`));
+      } else if (st === "pending_received") {
+        await update(ref(ArabiyoonCore.db, `friends/${myUid}/${uid}`), { status: "accepted" });
+        await update(ref(ArabiyoonCore.db, `friends/${uid}/${myUid}`), { status: "accepted" });
+        ArabiyoonCore.showToast("أصبحتما أصدقاء ✓");
+      } else {
+        const now = Date.now();
+        await set(ref(ArabiyoonCore.db, `friends/${myUid}/${uid}`), { uid, name: t.name, avatar: t.avatar, status: "pending_sent", addedAt: now });
+        await set(ref(ArabiyoonCore.db, `friends/${uid}/${myUid}`), { uid: myUid, name: ArabiyoonCore.userProfile.name, avatar: ArabiyoonCore.userProfile.avatar, status: "pending_received", addedAt: now });
+        await ArabiyoonCore.sendNotification(uid, "friend", `أرسل لك ${ArabiyoonCore.userProfile.name} طلب صداقة`, "user-friends.html?tab=requests");
+        ArabiyoonCore.showToast("تم إرسال طلب الصداقة ✓");
+      }
+    };
+  </script>
+</body>
+</html>

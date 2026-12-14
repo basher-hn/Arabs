@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <title>إنشاء حساب جديد • العربيون</title>
+  <style>
+    .arb-google-btn {
+      display: flex; align-items: center; justify-content: center; gap: 10px; width: 100%;
+      padding: 12px 14px; border-radius: 14px; border: 1px solid var(--arb-gold);
+      background: linear-gradient(135deg, rgba(245,208,97,0.16), rgba(17,24,39,0.9));
+      color: var(--arb-text); font-size: 14.5px; font-weight: 900; cursor: pointer; margin: 12px 0;
+    }
+    .arb-gender-row { display: flex; gap: 8px; margin: 8px 0; }
+    .arb-gender-btn { flex: 1; padding: 9px; border-radius: 12px; border: 1px solid var(--arb-border); background: var(--arb-surface-soft); color: var(--arb-text-muted); font-weight: 800; cursor: pointer; text-align: center; }
+    .arb-gender-btn.active { background: linear-gradient(135deg, #f5d061, #c9971c); color: #090d16; border: none; }
+  </style>
+</head>
+<body>
+  <div class="arb-shell">
+    <div id="arb-header"></div>
+    <div class="arb-card" style="text-align:center;">
+      <div style="font-size:19px; font-weight:900; color:var(--arb-gold);">انضم إلى منصة العربيون</div>
+      <div style="font-size:12.5px; color:var(--arb-text-muted); margin-top:4px; font-weight:700;">سجّل بحساب Google أو أنشئ حسابك بالبريد الإلكتروني</div>
+
+      <button type="button" id="gRegBtn" class="arb-google-btn" onclick="doGoogleReg()">
+        <i class="fa-brands fa-google" style="color:#f5d061; font-size:17px;"></i>
+        <span>التسجيل السريع بحساب Google</span>
+      </button>
+
+      <div id="regStatus" class="arb-info-note hidden" style="margin:10px 0; color:var(--arb-gold);"></div>
+
+      <div style="text-align:right; margin-top:10px; padding-top:10px; border-top:1px solid var(--arb-border-subtle);">
+        <input type="text" id="regName" class="arb-input" placeholder="الاسم المستعار...">
+        <input type="email" id="regEmail" class="arb-input" placeholder="البريد الإلكتروني...">
+        <input type="password" id="regPass" class="arb-input" placeholder="كلمة المرور (6 أحرف فأكثر)...">
+        <div class="arb-gender-row">
+          <div id="gMale" class="arb-gender-btn active" onclick="pickGender('ذكر')"><i class="fa-solid fa-mars"></i> ذكر</div>
+          <div id="gFemale" class="arb-gender-btn" onclick="pickGender('أنثى')"><i class="fa-solid fa-venus"></i> أنثى</div>
+        </div>
+        <button type="button" id="regSubmitBtn" class="arb-btn arb-btn-gold arb-btn-full" style="margin-top:8px;" onclick="doEmailReg()">
+          <i class="fa-solid fa-user-plus"></i> إنشاء الحساب الآن
+        </button>
+      </div>
+
+      <div style="margin-top:14px; font-size:12.5px; color:var(--arb-text-muted); font-weight:700;">
+        لديك حساب مسبق؟ <a href="sign-in.html" style="color:var(--arb-gold); font-weight:900; text-decoration:none;">تسجيل الدخول ←</a>
+      </div>
+    </div>
+    <div id="arb-footer"></div>
+  </div>
+  <script type="module">
+    import ArabiyoonCore from "./core.js";
+    ArabiyoonCore.init({ pageType: "auth" });
+    let gender = "ذكر";
+    const showSt = (t) => { const e = document.getElementById("regStatus"); e.innerText = t; e.classList.remove("hidden"); };
+    window.pickGender = (g) => {
+      gender = g;
+      document.getElementById("gMale").classList.toggle("active", g === "ذكر");
+      document.getElementById("gFemale").classList.toggle("active", g === "أنثى");
+    };
+    window.doGoogleReg = async () => {
+      document.getElementById("gRegBtn").disabled = true;
+      showSt("جاري التسجيل عبر Google...");
+      try { await ArabiyoonCore.loginWithGoogle(); }
+      catch (e) { document.getElementById("gRegBtn").disabled = false; showSt("فشل الاتصال بـ Google"); }
+    };
+    window.doEmailReg = async () => {
+      const name = document.getElementById("regName").value.trim();
+      const email = document.getElementById("regEmail").value.trim();
+      const pass = document.getElementById("regPass").value;
+      if (!name || !email || pass.length < 6) return showSt("يرجى تعبئة الاسم والبريد وكلمة مرور (6 أحرف على الأقل)");
+      document.getElementById("regSubmitBtn").disabled = true;
+      showSt("جاري إنشاء حسابك في العربيون...");
+      try { await ArabiyoonCore.register(name, email, pass, gender, null); }
+      catch (e) { document.getElementById("regSubmitBtn").disabled = false; showSt("تعذر إنشاء الحساب: " + e.message); }
+    };
+  </script>
+</body>
+</html>

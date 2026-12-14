@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <title>الأصدقاء وطلبات الصداقة • العربيون</title>
+</head>
+<body>
+  <div class="arb-shell">
+    <div id="arb-header"></div>
+    <div id="frWrap" class="hidden">
+      <div id="reqBox" class="arb-card hidden" style="border-color:#10b981;">
+        <div class="arb-section-head" style="color:#10b981;"><span><i class="fa-solid fa-user-clock"></i> طلبات الصداقة الواردة</span></div>
+        <div id="reqList"></div>
+      </div>
+
+      <div class="arb-card">
+        <div class="arb-section-head">
+          <span><i class="fa-solid fa-user-group" style="margin-left:6px;"></i> قائمة أصدقائي</span>
+          <span id="frCnt" style="font-size:11.5px; color:var(--arb-text-muted);">0 صديق</span>
+        </div>
+        <div id="frList"><div class="arb-info-note">جاري التحميل...</div></div>
+      </div>
+    </div>
+    <div id="arb-footer"></div>
+  </div>
+  <script type="module">
+    import ArabiyoonCore from "./core.js";
+    const { ref, update, remove, onValue } = ArabiyoonCore.dbRefs;
+    const esc = (s) => ArabiyoonCore.escapeHtml(s);
+    let usersMap = {}, onlineMap = {}, rawFr = {};
+
+    ArabiyoonCore.init({
+      pageType: "app", activePage: "friends",
+      onReady: () => {
+        document.getElementById("frWrap").classList.remove("hidden");
+        onValue(ref(ArabiyoonCore.db, "users"), (s) => { usersMap = s.val() || {}; drawFr(); });
+        onValue(ref(ArabiyoonCore.db, "online"), (s) => { onlineMap = s.val() || {}; drawFr(); });
+        onValue(ref(ArabiyoonCore.db, "friends/" + ArabiyoonCore.currentUser.uid), (s) => { rawFr = s.val() || {}; drawFr(); });
+      }
+    });
+
+    function drawFr() {
+      const inc = [], acc = [];
+      Object.keys(rawFr).forEach((uid) => {
+        const f = rawFr[uid]; if (!f) return;
+        const u = { uid, ...(usersMap[uid] || {}), ...f, isOn: !!onlineMap[uid] };
+        if (f.status === "pending_received") inc.push(u);
+        else if (!f.status || f.status === "accepted") acc.push(u);
+      });
+
+      const rBox = document.getElementById("reqBox");
+      if (inc.length) {
+        rBox.classList.remove("hidden");
+        document.getElementById("reqList").innerHTML = inc.map((r) => `
+          <div class="arb-row-between" style="padding:9px; margin:6px 0; border-radius:12px; background:var(--arb-surface-soft);">
+            <div class="arb-flex">
+              <img src="${r.avatar || ArabiyoonCore.DEFAULT_AVATAR}" style="width:40px; height:40px; border-radius:11px; object-fit:cover;">
+              <div><strong style="font-size:13.5px;">${esc(r.name || "عضو")}</strong><div style="font-size:11px; color:#10b981;">أرسل لك طلب صداقة</div></div>
+            </div>
+            <div class="arb-flex">
+              <button type="button" class="arb-btn arb-btn-emerald" style="padding:6px 10px; font-size:11px;" onclick="accReq('${r.uid}')">قبول</button>
+              <button type="button" class="arb-btn arb-btn-danger" style="padding:6px 10px; font-size:11px;" onclick="remFr('${r.uid}')">رفض</button>
+            </div>
+          </div>`).join("");
+      } else rBox.classList.add("hidden");
+
+      document.getElementById("frCnt").innerText = `${acc.length} صديق`;
+      document.getElementById("frList").innerHTML = acc.length ? acc.map((f) => `
+        <div class="arb-row-between" style="padding:10px; margin:8px 0; border-radius:14px; background:var(--arb-surface-soft); border:1px solid var(--arb-border-subtle);">
+          <a href="profile.html?uid=${f.uid}" class="arb-flex" style="text-decoration:none; min-width:0; flex:1;">
+            <div class="arb-av-frame ${ArabiyoonCore.getVipFrameClass(f)}" style="width:44px; height:44px;">
+              ${ArabiyoonCore.renderVipCrown(f)}
+              <img src="${f.avatar || ArabiyoonCore.DEFAULT_AVATAR}">
+            </div>
+            <div style="min-width:0;">
+              <div style="font-size:14px; font-weight:900; ${ArabiyoonCore.getCustomNameStyle(f)}">${esc(f.name || "عضو")} ${ArabiyoonCore.renderVipBadge(f)}</div>
+              <div style="font-size:11px; color:${f.isOn?'#10b981':'var(--arb-text-muted)'};">${f.isOn ? "● متصل الآن" : "غير متصل"}</div>
+            </div>
+          </a>
+          <div class="arb-flex">
+            <a href="messages.html?uid=${f.uid}" class="arb-icon-btn gold-solid"><i class="fa-solid fa-envelope"></i></a>
+            <button type="button" class="arb-icon-btn" style="color:var(--arb-crimson);" onclick="remFr('${f.uid}')"><i class="fa-solid fa-user-minus"></i></button>
+          </div>
+        </div>`).join("") : `<div class="arb-info-note">لا يوجد أصدقاء في قائمتك بعد</div>`;
+    }
+
+    window.accReq = async (uid) => {
+      const m = ArabiyoonCore.currentUser.uid;
+      await update(ref(ArabiyoonCore.db, `friends/${m}/${uid}`), { status: "accepted" });
+      await update(ref(ArabiyoonCore.db, `friends/${uid}/${m}`), { status: "accepted" });
+      await ArabiyoonCore.sendNotification(uid, "friend", `وافق ${ArabiyoonCore.userProfile.name} على طلب صداقتك`, "user-friends.html");
+      ArabiyoonCore.showToast("تم قبول الصداقة ✓");
+    };
+    window.remFr = async (uid) => {
+      if (!confirm("تأكيد؟")) return;
+      const m = ArabiyoonCore.currentUser.uid;
+      await remove(ref(ArabiyoonCore.db, `friends/${m}/${uid}`));
+      await remove(ref(ArabiyoonCore.db, `friends/${uid}/${m}`));
+      ArabiyoonCore.showToast("تم التحديث ✓");
+    };
+  </script>
+</body>
+</html>

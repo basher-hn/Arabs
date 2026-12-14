@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <title>المنتديات • العربيون</title>
+  <style>
+    .arb-tabs { display: flex; gap: 5px; background: var(--arb-surface-soft); padding: 4px; border-radius: 13px; margin: 10px 0 4px 0; }
+    .arb-tab { flex: 1; padding: 8px 4px; border: none; border-radius: 10px; background: transparent; color: var(--arb-text-muted); font-size: 11.5px; font-weight: 800; cursor: pointer; }
+    .arb-tab.active { background: linear-gradient(135deg, #f5d061, #c9971c); color: #090d16; }
+    .arb-topic-card { display: block; text-decoration: none; background: var(--arb-surface); border: 1px solid var(--arb-border); border-right: 4px solid var(--arb-gold); border-radius: 16px; padding: 12px; margin: 10px 0; }
+    .arb-bb-bar { display: flex; gap: 5px; flex-wrap: wrap; margin: 6px 0; }
+  </style>
+</head>
+<body>
+  <div class="arb-shell">
+    <div id="arb-header"></div>
+    <div id="fWrap" class="hidden">
+      <div class="arb-card">
+        <div class="arb-section-head">
+          <span><i class="fa-solid fa-scroll" style="margin-left:6px;"></i> منتديات العربيون</span>
+          <span id="tCnt" style="font-size:11.5px; color:var(--arb-text-muted);">0 موضوع</span>
+        </div>
+        <input type="text" id="tSearch" class="arb-input" placeholder="ابحث بعنوان الموضوع أو اسم الكاتب..." oninput="drawTopics()">
+        <div class="arb-tabs">
+          <button type="button" id="tbNew" class="arb-tab active" onclick="setSort('newest')">الأحدث</button>
+          <button type="button" id="tbHot" class="arb-tab" onclick="setSort('views')">الأكثر مشاهدة</button>
+          <button type="button" id="tbMine" class="arb-tab" onclick="setSort('mine')">مواضيعي</button>
+        </div>
+        <button type="button" class="arb-btn arb-btn-gold arb-btn-full" style="margin-top:10px;" onclick="document.getElementById('newTopicBox').classList.toggle('hidden')">
+          <i class="fa-solid fa-circle-plus"></i> إنشاء موضوع جديد
+        </button>
+      </div>
+
+      <div id="newTopicBox" class="arb-card hidden">
+        <div class="arb-section-head"><span><i class="fa-solid fa-pen-nib"></i> موضوع جديد</span></div>
+        <input type="text" id="tTitle" class="arb-input" placeholder="عنوان الموضوع...">
+        <div class="arb-bb-bar">
+          <button type="button" class="arb-icon-btn" onclick="tag('[b]','[/b]')" title="عريض"><i class="fa-solid fa-bold"></i></button>
+          <button type="button" class="arb-icon-btn" onclick="tag('[i]','[/i]')" title="مائل"><i class="fa-solid fa-italic"></i></button>
+          <button type="button" class="arb-icon-btn" onclick="tag('[center]','[/center]')" title="توسيط"><i class="fa-solid fa-align-center"></i></button>
+          <input type="file" id="tImgFile" accept="image/*" class="hidden" onchange="upTopicImg()">
+          <button type="button" class="arb-icon-btn" onclick="document.getElementById('tImgFile').click()" title="رفع صورة"><i class="fa-solid fa-camera"></i></button>
+        </div>
+        <textarea id="tBody" class="arb-textarea" style="min-height:110px;" placeholder="اكتب تفاصيل موضوعك..."></textarea>
+        <button type="button" id="pubTBtn" class="arb-btn arb-btn-gold arb-btn-full" onclick="createTopic()"><i class="fa-solid fa-paper-plane"></i> نشر الموضوع</button>
+      </div>
+
+      <div id="topicsHost"><div class="arb-card arb-info-note">جاري تحميل المواضيع...</div></div>
+    </div>
+    <div id="arb-footer"></div>
+  </div>
+  <script type="module">
+    import ArabiyoonCore from "./core.js";
+    const { ref, push, set, remove, onValue } = ArabiyoonCore.dbRefs;
+    const esc = (s) => ArabiyoonCore.escapeHtml(s);
+    let usersMap = {}, allTopics = [], sortMode = "newest";
+
+    ArabiyoonCore.init({
+      pageType: "app", activePage: "forums",
+      onReady: () => {
+        document.getElementById("fWrap").classList.remove("hidden");
+        onValue(ref(ArabiyoonCore.db, "users"), (s) => { usersMap = s.val() || {}; if (allTopics.length) drawTopics(); });
+        onValue(ref(ArabiyoonCore.db, "topics"), (s) => {
+          allTopics = [];
+          if (s.exists()) s.forEach((c) => { const v = c.val(); if (v) allTopics.push({ id: c.key, ...v }); });
+          allTopics.sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0));
+          document.getElementById("tCnt").innerText = `${allTopics.length} موضوع`;
+          drawTopics();
+        });
+      }
+    });
+
+    window.setSort = (m) => {
+      sortMode = m;
+      document.getElementById("tbNew").classList.toggle("active", m === "newest");
+      document.getElementById("tbHot").classList.toggle("active", m === "views");
+      document.getElementById("tbMine").classList.toggle("active", m === "mine");
+      drawTopics();
+    };
+    window.tag = (o, c) => {
+      const a = document.getElementById("tBody"), s = a.selectionStart, e = a.selectionEnd;
+      a.value = a.value.substring(0, s) + o + a.value.substring(s, e) + c + a.value.substring(e); a.focus();
+    };
+    window.upTopicImg = async () => {
+      const f = document.getElementById("tImgFile").files[0]; if (!f) return;
+      ArabiyoonCore.showToast("جاري رفع الصورة...");
+      try { const u = await ArabiyoonCore.uploadImage(f); document.getElementById("tBody").value += `\n[img]${u}[/img]\n`; } catch (e) { ArabiyoonCore.showToast("فشل الرفع"); }
+    };
+    window.createTopic = async () => {
+      const title = document.getElementById("tTitle").value.trim(), content = document.getElementById("tBody").value.trim();
+      if (!title || !content) return ArabiyoonCore.showToast("العنوان والمحتوى مطلوبان");
+      const btn = document.getElementById("pubTBtn"); btn.disabled = true;
+      try {
+        const nRef = push(ref(ArabiyoonCore.db, "topics"));
+        await set(nRef, { id: nRef.key, authorUid: ArabiyoonCore.currentUser.uid, authorName: ArabiyoonCore.userProfile.name, authorAvatar: ArabiyoonCore.userProfile.avatar, authorRank: ArabiyoonCore.userProfile.rank || "عضو", title, content, views: 0, timestamp: Date.now() });
+        await ArabiyoonCore.addPoints(20);
+        document.getElementById("tTitle").value = ""; document.getElementById("tBody").value = "";
+        document.getElementById("newTopicBox").classList.add("hidden");
+        ArabiyoonCore.showToast("تم نشر الموضوع (+20 نقطة) ✓");
+      } catch (e) { ArabiyoonCore.showToast("خطأ: " + e.message); }
+      finally { btn.disabled = false; }
+    };
+    window.delTopic = async (e, id) => { e.preventDefault(); e.stopPropagation(); if (confirm("حذف الموضوع؟")) await remove(ref(ArabiyoonCore.db, "topics/" + id)); };
+
+    window.drawTopics = () => {
+      const q = (document.getElementById("tSearch").value || "").trim().toLowerCase();
+      const myUid = ArabiyoonCore.currentUser.uid, canMod = ArabiyoonCore.isStaff();
+      let list = allTopics.filter((t) => {
+        if (sortMode === "mine" && t.authorUid !== myUid) return false;
+        const live = usersMap[t.authorUid] || {};
+        return (t.title || "").toLowerCase().includes(q) || (live.name || t.authorName || "").toLowerCase().includes(q);
+      });
+      if (sortMode === "views") list.sort((a, b) => (b.views || 0) - (a.views || 0));
+      const host = document.getElementById("topicsHost");
+      if (!list.length) { host.innerHTML = `<div class="arb-card arb-info-note">لا توجد مواضيع مطابقة</div>`; return; }
+      host.innerHTML = list.map((t) => {
+        const live = usersMap[t.authorUid] || {};
+        const rCnt = t.replies ? Object.keys(t.replies).length : 0;
+        const lCnt = t.likes ? Object.keys(t.likes).length : 0;
+        return `
+          <a href="topic.html?id=${t.id}" class="arb-topic-card ${ArabiyoonCore.getVipCardClass(live)}">
+            <div class="arb-row-between" style="margin-bottom:8px;">
+              <div class="arb-flex" style="min-width:0;">
+                <div class="arb-av-frame ${ArabiyoonCore.getVipFrameClass(live)}" style="width:42px; height:42px;">
+                  ${ArabiyoonCore.renderVipCrown(live)}
+                  <img src="${live.avatar || t.authorAvatar || ArabiyoonCore.DEFAULT_AVATAR}">
+                </div>
+                <div style="min-width:0;">
+                  <div style="font-size:14.5px; font-weight:900; color:var(--arb-gold);">${esc(t.title)}</div>
+                  <div style="font-size:11.5px; color:var(--arb-text-muted);"><span style="${ArabiyoonCore.getCustomNameStyle(live)}">${esc(live.name || t.authorName || "عضو")}</span> ${ArabiyoonCore.renderVipBadge(live)} • ${ArabiyoonCore.formatRelativeTime(t.timestamp)}</div>
+                </div>
+              </div>
+              ${(t.authorUid===myUid || canMod) ? `<button type="button" class="arb-icon-btn" style="color:var(--arb-crimson);" onclick="delTopic(event,'${t.id}')"><i class="fa-solid fa-trash"></i></button>` : ""}
+            </div>
+            <div class="arb-row-between" style="font-size:11.5px; color:var(--arb-text-muted); padding-top:8px; border-top:1px dashed var(--arb-border-subtle);">
+              <span><i class="fa-solid fa-comments" style="color:var(--arb-gold);"></i> ${rCnt} &nbsp;•&nbsp; <i class="fa-solid fa-heart" style="color:var(--arb-crimson);"></i> ${lCnt} &nbsp;•&nbsp; <i class="fa-solid fa-eye"></i> ${t.views || 0}</span>
+              <span style="color:var(--arb-gold); font-weight:900;">قراءة الموضوع ←</span>
+            </div>
+          </a>`;
+      }).join("");
+    };
+  </script>
+</body>
+</html>
