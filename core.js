@@ -1,27 +1,12 @@
-/* core.js - المحرك المركزي الفاخر لمنصة العربيون */
-/* هوية الفخامة الليلية (Obsidian & Champagne Gold) + وضع لؤلؤي نهاري اختياري */
+/* core.js - المحرك المركزي لمنصة العربيون (Silky Minimalist Mobile UI) */
 
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import {
-  getAuth,
-  createUserWithEmailAndPassword,
-  signInWithEmailAndPassword,
-  GoogleAuthProvider,
-  signInWithPopup,
-  onAuthStateChanged,
-  signOut,
-  sendPasswordResetEmail
+  getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword,
+  GoogleAuthProvider, signInWithPopup, onAuthStateChanged, signOut, sendPasswordResetEmail
 } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 import {
-  getDatabase,
-  ref,
-  set,
-  get,
-  push,
-  update,
-  remove,
-  onValue,
-  onDisconnect
+  getDatabase, ref, set, get, push, update, remove, onValue, onDisconnect
 } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
 
 const firebaseConfig = {
@@ -37,113 +22,58 @@ const firebaseConfig = {
 const IMGBB_KEY = "6062c1a0e81e57b4484980358921462f";
 const ADMIN_UID = "otdlWaB35AS5cNtnAo2VuUebadz2";
 const DEFAULT_AVATAR = "https://i.imgur.com/3VuCLtW.png";
-const THEME_STORAGE_KEY = "arabiyoon_theme_mode_v1";
 
 const app = initializeApp(firebaseConfig);
 const auth = getAuth(app);
 const db = getDatabase(app);
 
 const ArabiyoonCore = {
-  auth,
-  db,
-  ADMIN_UID,
-  DEFAULT_AVATAR,
+  auth, db, ADMIN_UID, DEFAULT_AVATAR,
   dbRefs: { ref, set, get, push, update, remove, onValue, onDisconnect },
   authHelpers: { sendPasswordResetEmail },
-  currentUser: null,
-  userProfile: null,
-  activePage: "home",
-  isRegistering: false,
-  onReadyCallback: null,
-  deferredInstallPrompt: null,
-  _listenersStarted: false,
-  _unreadNotifCount: 0,
-  _unreadMsgCount: 0,
-  _pendingFriendReqCount: 0,
-  _pinnedAnnouncementData: null,
+  currentUser: null, userProfile: null, activePage: "home", isRegistering: false,
+  onReadyCallback: null, deferredInstallPrompt: null, _listenersStarted: false,
+  _unreadNotifCount: 0, _unreadMsgCount: 0, _pendingFriendReqCount: 0, _pinnedAnnouncementData: null,
 
-  /* ===== تفاعلات المنشورات بستايل فيسبوك ===== */
-  REACTIONS: {
-    like: { key: "like", emoji: "👍", label: "أعجبني", color: "#38bdf8" },
-    love: { key: "love", emoji: "❤️", label: "أحببته", color: "#fb7185" },
-    haha: { key: "haha", emoji: "😂", label: "أضحكني", color: "#fbbf24" },
-    wow:  { key: "wow",  emoji: "😮", label: "أدهشني", color: "#f97316" },
-    sad:  { key: "sad",  emoji: "😢", label: "أحزنني", color: "#a78bfa" },
-    fire: { key: "fire", emoji: "🔥", label: "فخم",    color: "#f59e0b" }
+  SVG: {
+    search: `<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7.5"/><path d="m20.5 20.5-4.2-4.2"/></svg>`,
+    sliders: `<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><line x1="4" y1="7" x2="14" y2="7"/><circle cx="17" cy="7" r="2.2"/><line x1="10" y1="17" x2="20" y2="17"/><circle cx="7" cy="17" r="2.2"/></svg>`,
+    bell: `<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>`,
+    mail: `<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="m3 7 9 6 9-6"/></svg>`,
+    pin: `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-6.5-5.3-6.5-11a6.5 6.5 0 1 1 13 0c0 5.7-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.2"/></svg>`
   },
 
-  /* ===== منظومة عضويات العربيون VIP (5 فئات مستقلة) ===== */
+  REACTIONS: {
+    like: { key: "like", emoji: "👍", label: "أعجبني", color: "#5282F5" },
+    love: { key: "love", emoji: "❤️", label: "أحببته", color: "#F43F5E" },
+    haha: { key: "haha", emoji: "😂", label: "أضحكني", color: "#F59E0B" },
+    wow:  { key: "wow",  emoji: "😮", label: "أدهشني", color: "#EA580C" },
+    sad:  { key: "sad",  emoji: "😢", label: "أحزنني", color: "#6366F1" },
+    fire: { key: "fire", emoji: "🔥", label: "مميز",   color: "#5282F5" }
+  },
+
   VIP_TIERS: {
-    bronze: {
-      key: "bronze", order: 1, name: "برونزي", fullName: "عضوية النخبة البرونزية", icon: "🥉",
-      ribbonText: "عضوية النخبة البرونزية • العربيون 🥉",
-      frameClass: "arb-vip-frame-bronze", badgeClass: "arb-vip-badge-bronze",
-      cardClass: "arb-vip-card-bronze", photoClass: "arb-vip-photo-bronze",
-      textClass: "arb-vip-text-bronze", profileClass: "arb-prof-bronze",
-      canCustomNameColor: false, canCustomBubbleColor: false, canCustomTitle: false, canCustomTheme: false, hasCrown: false
-    },
-    silver: {
-      key: "silver", order: 2, name: "فضي", fullName: "عضوية النخبة الفضية", icon: "🥈",
-      ribbonText: "عضوية النخبة الفضية • العربيون 🥈",
-      frameClass: "arb-vip-frame-silver", badgeClass: "arb-vip-badge-silver",
-      cardClass: "arb-vip-card-silver", photoClass: "arb-vip-photo-silver",
-      textClass: "arb-vip-text-silver", profileClass: "arb-prof-silver",
-      canCustomNameColor: true, canCustomBubbleColor: false, canCustomTitle: false, canCustomTheme: false, hasCrown: false
-    },
-    gold: {
-      key: "gold", order: 3, name: "ذهبي", fullName: "العضوية الذهبية الفاخرة", icon: "🥇",
-      ribbonText: "الديوان الذهبي الفاخر • العربيون 🥇",
-      frameClass: "arb-vip-frame-gold", badgeClass: "arb-vip-badge-gold",
-      cardClass: "arb-vip-card-gold", photoClass: "arb-vip-photo-gold",
-      textClass: "arb-vip-text-gold", profileClass: "arb-prof-gold",
-      canCustomNameColor: true, canCustomBubbleColor: true, canCustomTitle: false, canCustomTheme: false, hasCrown: false
-    },
-    diamond: {
-      key: "diamond", order: 4, name: "ماسي", fullName: "العضوية الماسية الكريستالية", icon: "💎",
-      ribbonText: "الديوان الماسي الكريستالي • العربيون 💎",
-      frameClass: "arb-vip-frame-diamond", badgeClass: "arb-vip-badge-diamond",
-      cardClass: "arb-vip-card-diamond", photoClass: "arb-vip-photo-diamond",
-      textClass: "arb-vip-text-diamond", profileClass: "arb-prof-diamond",
-      canCustomNameColor: true, canCustomBubbleColor: true, canCustomTitle: true, canCustomTheme: false, hasCrown: false
-    },
-    royal: {
-      key: "royal", order: 5, name: "ملكي", fullName: "الديوان الملكي VIP", icon: "👑",
-      ribbonText: "الديوان الملكي الخاص • VIP العربيون 👑",
-      frameClass: "arb-vip-frame-royal", badgeClass: "arb-vip-badge-royal",
-      cardClass: "arb-vip-card-royal", photoClass: "arb-vip-photo-royal",
-      textClass: "arb-vip-text-royal", profileClass: "arb-prof-royal",
-      canCustomNameColor: true, canCustomBubbleColor: true, canCustomTitle: true, canCustomTheme: true, hasCrown: true
-    }
+    bronze: { key: "bronze", order: 1, name: "برونزي", fullName: "عضوية النخبة البرونزية", icon: "🥉", ribbonText: "عضوية النخبة البرونزية 🥉", frameClass: "arb-vip-frame-bronze", badgeClass: "arb-vip-badge-bronze", cardClass: "arb-vip-card-bronze", photoClass: "arb-vip-photo-bronze", textClass: "arb-vip-text-bronze", profileClass: "arb-prof-bronze", canCustomNameColor: false, canCustomBubbleColor: false, canCustomTitle: false, canCustomTheme: false, hasCrown: false },
+    silver: { key: "silver", order: 2, name: "فضي", fullName: "عضوية النخبة الفضية", icon: "🥈", ribbonText: "عضوية النخبة الفضية 🥈", frameClass: "arb-vip-frame-silver", badgeClass: "arb-vip-badge-silver", cardClass: "arb-vip-card-silver", photoClass: "arb-vip-photo-silver", textClass: "arb-vip-text-silver", profileClass: "arb-prof-silver", canCustomNameColor: true, canCustomBubbleColor: false, canCustomTitle: false, canCustomTheme: false, hasCrown: false },
+    gold: { key: "gold", order: 3, name: "ذهبي", fullName: "العضوية الذهبية الفاخرة", icon: "🥇", ribbonText: "العضوية الذهبية الفاخرة 🥇", frameClass: "arb-vip-frame-gold", badgeClass: "arb-vip-badge-gold", cardClass: "arb-vip-card-gold", photoClass: "arb-vip-photo-gold", textClass: "arb-vip-text-gold", profileClass: "arb-prof-gold", canCustomNameColor: true, canCustomBubbleColor: true, canCustomTitle: false, canCustomTheme: false, hasCrown: false },
+    diamond: { key: "diamond", order: 4, name: "ماسي", fullName: "العضوية الماسية الكريستالية", icon: "💎", ribbonText: "العضوية الماسية الكريستالية 💎", frameClass: "arb-vip-frame-diamond", badgeClass: "arb-vip-badge-diamond", cardClass: "arb-vip-card-diamond", photoClass: "arb-vip-photo-diamond", textClass: "arb-vip-text-diamond", profileClass: "arb-prof-diamond", canCustomNameColor: true, canCustomBubbleColor: true, canCustomTitle: true, canCustomTheme: false, hasCrown: false },
+    royal: { key: "royal", order: 5, name: "ملكي", fullName: "الديوان الملكي VIP", icon: "👑", ribbonText: "الديوان الملكي VIP 👑", frameClass: "arb-vip-frame-royal", badgeClass: "arb-vip-badge-royal", cardClass: "arb-vip-card-royal", photoClass: "arb-vip-photo-royal", textClass: "arb-vip-text-royal", profileClass: "arb-prof-royal", canCustomNameColor: true, canCustomBubbleColor: true, canCustomTitle: true, canCustomTheme: true, hasCrown: true }
   },
 
   VIP_MEDALS: {
-    bronze_star:   { label: "وسام البرونز",  icon: "🥉", cls: "arb-m-bronze" },
-    silver_shield: { label: "درع الفضة",     icon: "🥈", cls: "arb-m-silver" },
-    gold_crown:    { label: "وسام الذهب",    icon: "🥇", cls: "arb-m-gold" },
-    diamond_gem:   { label: "جوهرة الماس",   icon: "💎", cls: "arb-m-diamond" },
-    royal_king:    { label: "الوسام الملكي", icon: "👑", cls: "arb-m-royal" },
-    top_active:    { label: "نجم التفاعل",   icon: "🔥", cls: "arb-m-fire" },
-    best_writer:   { label: "قلم العربيون",  icon: "✍️", cls: "arb-m-gold" },
-    old_member:    { label: "عضو مؤسس",      icon: "🏛️", cls: "arb-m-silver" },
-    vip_heart:     { label: "محبوب الجميع",  icon: "❤️", cls: "arb-m-royal" }
+    bronze_star: { label: "وسام البرونز", icon: "🥉", cls: "arb-m-bronze" },
+    silver_shield: { label: "درع الفضة", icon: "🥈", cls: "arb-m-silver" },
+    gold_crown: { label: "وسام الذهب", icon: "🥇", cls: "arb-m-gold" },
+    diamond_gem: { label: "جوهرة الماس", icon: "💎", cls: "arb-m-diamond" },
+    royal_king: { label: "الوسام الملكي", icon: "👑", cls: "arb-m-royal" },
+    top_active: { label: "نجم التفاعل", icon: "🔥", cls: "arb-m-fire" },
+    best_writer: { label: "قلم العربيون", icon: "✍️", cls: "arb-m-gold" },
+    old_member: { label: "عضو مؤسس", icon: "🏛️", cls: "arb-m-silver" },
+    vip_heart: { label: "محبوب الجميع", icon: "❤️", cls: "arb-m-royal" }
   },
 
-  navItems: [
-    { key: "home",        label: "الساحة",     icon: "fa-house",          url: "index.html" },
-    { key: "online",      label: "المتواجدون", icon: "fa-tower-broadcast",url: "online.html" },
-    { key: "chat",        label: "الدردشة",    icon: "fa-comments",       url: "chat.html" },
-    { key: "forums",      label: "المنتديات",  icon: "fa-scroll",         url: "forum.html" },
-    { key: "members",     label: "الأعضاء",    icon: "fa-users",          url: "members.html" },
-    { key: "friends",     label: "الأصدقاء",   icon: "fa-user-group",     url: "user-friends.html" },
-    { key: "photos",      label: "المعرض",     icon: "fa-images",         url: "upload-photo.html" },
-    { key: "leaderboard", label: "المتصدرون",  icon: "fa-trophy",         url: "leaderboard.html" },
-    { key: "vip",         label: "الديوان VIP",icon: "fa-crown",          url: "vip.html" }
-  ],
-
   escapeHtml: function (str) {
-    return String(str || "")
-      .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
-      .replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+    return String(str || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
   },
 
   getRankClass: function (rank) {
@@ -155,7 +85,6 @@ const ArabiyoonCore = {
     return "arb-rank-member";
   },
 
-  /* ===== دوال الـ VIP ===== */
   getUserVip: function (u) {
     if (!u || !u.vip || typeof u.vip !== "object") return null;
     const v = u.vip;
@@ -172,57 +101,37 @@ const ArabiyoonCore = {
 
   renderVipBadge: function (u) {
     const t = this.getVipTierInfo(u);
-    if (!t) return "";
-    return `<span class="arb-vip-badge ${t.badgeClass}" title="${t.fullName}">${t.icon} ${t.name}</span>`;
+    return t ? `<span class="arb-vip-badge ${t.badgeClass}">${t.icon} ${t.name}</span>` : "";
   },
-
   renderVipCrown: function (u) {
     const t = this.getVipTierInfo(u);
     if (!t) return "";
-    if (t.hasCrown) return `<span class="arb-crown-float" title="الديوان الملكي VIP">👑</span>`;
-    if (t.key === "diamond") return `<span class="arb-crown-float" title="العضوية الماسية">💎</span>`;
+    if (t.hasCrown) return `<span class="arb-crown-float">👑</span>`;
+    if (t.key === "diamond") return `<span class="arb-crown-float">💎</span>`;
     return "";
   },
-
   getCustomNameStyle: function (u) {
-    const v = this.getUserVip(u);
-    const t = v ? this.VIP_TIERS[v.tier] : null;
+    const v = this.getUserVip(u), t = v ? this.VIP_TIERS[v.tier] : null;
     if (v && t) {
-      if (v.tier === "royal") {
-        if (v.customNameColor && /^#[0-9A-Fa-f]{6}$/.test(v.customNameColor)) {
-          return `color:${v.customNameColor} !important; font-weight:900; text-shadow:0 0 10px ${v.customNameColor}66;`;
-        }
-        return "display:inline-block; background:linear-gradient(90deg,#fde047,#f59e0b,#fb7185,#fde047) !important; background-size:220% auto !important; -webkit-background-clip:text !important; background-clip:text !important; -webkit-text-fill-color:transparent !important; animation:arbGoldShine 2.2s linear infinite !important; font-weight:900 !important;";
-      }
-      if (t.canCustomNameColor && v.customNameColor && /^#[0-9A-Fa-f]{6}$/.test(v.customNameColor)) {
-        return `color:${v.customNameColor} !important; font-weight:900;`;
-      }
-      if (v.tier === "diamond") return "color:#0284c7 !important; font-weight:800;";
-      if (v.tier === "gold")    return "color:#b45309 !important; font-weight:800;";
-      if (v.tier === "silver")  return "color:#475569 !important; font-weight:800;";
-      if (v.tier === "bronze")  return "color:#f59e0b !important; font-weight:900;";
+      if (t.canCustomNameColor && v.customNameColor && /^#[0-9A-Fa-f]{6}$/.test(v.customNameColor)) return `color:${v.customNameColor} !important; font-weight:700;`;
+      if (v.tier === "royal")   return "color:#4f7df3 !important; font-weight:700;";
+      if (v.tier === "diamond") return "color:#2563eb !important; font-weight:700;";
+      if (v.tier === "gold")    return "color:#b45309 !important; font-weight:700;";
+      if (v.tier === "silver")  return "color:#475569 !important; font-weight:700;";
+      if (v.tier === "bronze")  return "color:#92400e !important; font-weight:700;";
     }
-    const pts = Number(u && u.points) || 0;
-    if (pts >= 15000) return "color:#f5d061 !important; font-weight:900;";
-    if (pts >= 8000)  return "color:#34d399 !important; font-weight:900;";
     return "";
   },
-
   renderUserMedals: function (u) {
-    const v = this.getUserVip(u);
-    const tierInfo = this.getVipTierInfo(u);
+    const v = this.getUserVip(u), tierInfo = this.getVipTierInfo(u);
     const medals = (v && Array.isArray(v.medals)) ? [...v.medals] : [];
     const autoMap = { bronze: "bronze_star", silver: "silver_shield", gold: "gold_crown", diamond: "diamond_gem", royal: "royal_king" };
     if (tierInfo && autoMap[tierInfo.key] && !medals.includes(autoMap[tierInfo.key])) medals.unshift(autoMap[tierInfo.key]);
     if (!medals.length) return "";
-    const chips = medals.map((k) => {
-      const m = this.VIP_MEDALS[k];
-      return m ? `<span class="arb-medal-chip ${m.cls}">${m.icon} ${m.label}</span>` : "";
-    }).join("");
-    return `<div class="arb-medals-box"><div class="arb-medals-title"><i class="fa-solid fa-medal"></i> أوسمة وشرف العضو</div><div class="arb-medals-grid">${chips}</div></div>`;
+    const chips = medals.map((k) => this.VIP_MEDALS[k] ? `<span class="arb-medal-chip">${this.VIP_MEDALS[k].icon} ${this.VIP_MEDALS[k].label}</span>` : "").join("");
+    return `<div class="arb-medals-box"><div class="arb-medals-title">أوسمة العضو</div><div class="arb-medals-grid">${chips}</div></div>`;
   },
 
-  /* ===== نظام المستويات (Lv.1 - Lv.100) + أوسمة الشرف الذهبية ===== */
   getLevelInfo: function (points) {
     const pts = Math.max(0, Number(points) || 0);
     let level = 1, startPts = 0, step = 40;
@@ -233,103 +142,35 @@ const ArabiyoonCore = {
     const isMax = level >= 100;
     const remainingPts = isMax ? 0 : Math.max(0, (startPts + step) - pts);
     const progressPct = isMax ? 100 : Math.min(100, Math.round(((pts - startPts) / step) * 100));
-    let honorTitle = "عضو واعد";
-    let honorIcon = "⭐";
-    if (level >= 80) { honorTitle = "أسطورة العربيون"; honorIcon = "👑"; }
-    else if (level >= 50) { honorTitle = "فارس الديوان"; honorIcon = "🏆"; }
-    else if (level >= 30) { honorTitle = "نجم متألق"; honorIcon = "✨"; }
-    else if (level >= 15) { honorTitle = "عضو نشيط"; honorIcon = "🌟"; }
+    let honorTitle = "عضو جديد", honorIcon = "✦";
+    if (level >= 80) { honorTitle = "نخبة العربيون"; honorIcon = "👑"; }
+    else if (level >= 50) { honorTitle = "عضو متألق"; honorIcon = "🏆"; }
+    else if (level >= 25) { honorTitle = "عضو نشيط"; honorIcon = "✨"; }
+    else if (level >= 10) { honorTitle = "عضو متفاعل"; honorIcon = "⭐"; }
     return { level, currentPts: pts, remainingPts, progressPct, isMax, honorTitle, honorIcon };
   },
+  renderLevelBadge: function (points) { return `<span class="arb-lvl-pill">Lv.${this.getLevelInfo(points).level}</span>`; },
 
-  renderLevelBadge: function (points) {
-    const info = this.getLevelInfo(points);
-    return `<span class="arb-lvl-pill" title="المستوى ${info.level} • ${info.currentPts} نقطة">Lv.${info.level}</span>`;
-  },
-
-  /* ===== نظام الثيم (داكن ملكي / لؤلؤي نهاري) ===== */
-  getThemeMode: function () {
-    try { return localStorage.getItem(THEME_STORAGE_KEY) || "dark"; } catch (e) { return "dark"; }
-  },
-  applyThemeMode: function (mode) {
-    const m = mode === "light" ? "light" : "dark";
-    document.documentElement.setAttribute("data-theme", m);
-    try { localStorage.setItem(THEME_STORAGE_KEY, m); } catch (e) {}
-    const meta = document.querySelector('meta[name="theme-color"]');
-    if (meta) meta.content = m === "light" ? "#f6f4ef" : "#090d16";
-  },
-  toggleThemeMode: function () {
-    const next = this.getThemeMode() === "dark" ? "light" : "dark";
-    this.applyThemeMode(next);
-    this.showToast(next === "light" ? "تم التبديل للوضع اللؤلؤي النهاري ☀️" : "تم التبديل للوضع الليلي الملكي 🌙");
-    const btn = document.getElementById("arbThemeToggleBtn");
-    if (btn) btn.innerHTML = next === "light" ? `<i class="fa-solid fa-moon"></i>` : `<i class="fa-solid fa-sun"></i>`;
-  },
-
-  /* ===== نظام البلاغات والحظر والنقاط ===== */
   _pendingReport: null,
   openReportModal: function (type, targetId, authorUid, authorName, snippet, linkUrl) {
     if (!this.currentUser) return;
     this._pendingReport = { type: type || "محتوى", targetId: targetId || "", authorUid: authorUid || "", authorName: authorName || "عضو", snippet: String(snippet || "").substring(0, 140), linkUrl: linkUrl || "index.html" };
     let ov = document.getElementById("arbReportOverlay");
     if (!ov) {
-      ov = document.createElement("div");
-      ov.id = "arbReportOverlay";
-      ov.className = "arb-modal-overlay hidden";
-      ov.onclick = () => ArabiyoonCore.closeReportModal();
-      ov.innerHTML = `
-        <div class="arb-modal-card" onclick="event.stopPropagation()">
-          <div class="arb-modal-head" style="background:linear-gradient(135deg,#e11d48,#9f1239); color:#fff;">
-            <i class="fa-solid fa-flag"></i> إبلاغ إدارة العربيون
-          </div>
-          <div id="arbReportSummary" class="arb-info-note" style="margin:10px 0;"></div>
-          <select id="arbReportReason" class="arb-input">
-            <option value="إساءة أدب أو ألفاظ غير لائقة">إساءة أدب أو ألفاظ غير لائقة</option>
-            <option value="صورة مخالفة أو غير مناسبة">صورة مخالفة أو غير مناسبة</option>
-            <option value="إزعاج أو مضايقة الأعضاء">إزعاج أو مضايقة الأعضاء</option>
-            <option value="إعلانات مزعجة أو روابط مشبوهة">إعلانات مزعجة أو روابط مشبوهة</option>
-            <option value="سبب آخر">سبب آخر</option>
-          </select>
-          <textarea id="arbReportDetails" class="arb-textarea" placeholder="تفاصيل إضافية (اختياري)..."></textarea>
-          <div class="arb-row-between" style="margin-top:10px;">
-            <button type="button" id="arbReportSendBtn" class="arb-btn arb-btn-danger" onclick="ArabiyoonCore.submitReportNow()"><i class="fa-solid fa-paper-plane"></i> إرسال البلاغ</button>
-            <button type="button" class="arb-btn arb-btn-ghost" onclick="ArabiyoonCore.closeReportModal()">إلغاء</button>
-          </div>
-        </div>
-      `;
+      ov = document.createElement("div"); ov.id = "arbReportOverlay"; ov.className = "arb-modal-overlay hidden"; ov.onclick = () => ArabiyoonCore.closeReportModal();
+      ov.innerHTML = `<div class="arb-modal-card" onclick="event.stopPropagation()"><div class="arb-modal-head" style="background:#fff1f2; color:#e11d48;">إبلاغ الإدارة</div><div id="arbReportSummary" class="arb-info-note" style="margin:10px 0;"></div><select id="arbReportReason" class="arb-input"><option value="إساءة أدب أو ألفاظ غير لائقة">إساءة أدب أو ألفاظ غير لائقة</option><option value="صورة مخالفة">صورة مخالفة</option><option value="إزعاج">إزعاج</option><option value="سبب آخر">سبب آخر</option></select><textarea id="arbReportDetails" class="arb-textarea" placeholder="تفاصيل إضافية..."></textarea><div class="arb-row-between" style="margin-top:12px;"><button type="button" id="arbReportSendBtn" class="arb-btn arb-btn-danger" onclick="ArabiyoonCore.submitReportNow()">إرسال البلاغ</button><button type="button" class="arb-btn arb-btn-ghost" onclick="ArabiyoonCore.closeReportModal()">إلغاء</button></div></div>`;
       document.body.appendChild(ov);
     }
-    document.getElementById("arbReportSummary").innerHTML = `<strong>${this.escapeHtml(this._pendingReport.type)}</strong> • بواسطة: ${this.escapeHtml(this._pendingReport.authorName)}<div style="margin-top:4px; opacity:0.85;">${this.escapeHtml(this._pendingReport.snippet || "محتوى مصور")}</div>`;
-    document.getElementById("arbReportDetails").value = "";
+    document.getElementById("arbReportSummary").innerHTML = `<strong>${this.escapeHtml(this._pendingReport.type)}</strong> • بواسطة: ${this.escapeHtml(this._pendingReport.authorName)}`;
     ov.classList.remove("hidden");
   },
-  closeReportModal: function () {
-    const ov = document.getElementById("arbReportOverlay");
-    if (ov) ov.classList.add("hidden");
-    this._pendingReport = null;
-  },
+  closeReportModal: function () { const ov = document.getElementById("arbReportOverlay"); if (ov) ov.classList.add("hidden"); this._pendingReport = null; },
   submitReportNow: async function () {
     if (!this._pendingReport || !this.currentUser) return;
-    const reason = document.getElementById("arbReportReason").value;
-    const det = document.getElementById("arbReportDetails").value.trim();
-    const btn = document.getElementById("arbReportSendBtn");
-    if (btn) btn.disabled = true;
-    try {
-      const rRef = push(ref(db, "reports"));
-      await set(rRef, {
-        id: rRef.key, ...this._pendingReport,
-        reason: det ? `${reason} - ${det}` : reason,
-        reporterUid: this.currentUser.uid,
-        reporterName: (this.userProfile && this.userProfile.name) || "عضو",
-        timestamp: Date.now()
-      });
-      if (this.currentUser.uid !== ADMIN_UID) {
-        await this.sendNotification(ADMIN_UID, "system", `بلاغ جديد (${this._pendingReport.type}): ${reason}`, "admin.html");
-      }
-      this.showToast("تم إرسال البلاغ للإدارة بنجاح ✓");
-      this.closeReportModal();
-    } catch (e) { this.showToast("تعذر إرسال البلاغ: " + e.message); }
-    finally { if (btn) btn.disabled = false; }
+    const reason = document.getElementById("arbReportReason").value, det = document.getElementById("arbReportDetails").value.trim();
+    const rRef = push(ref(db, "reports"));
+    await set(rRef, { id: rRef.key, ...this._pendingReport, reason: det ? `${reason} - ${det}` : reason, reporterUid: this.currentUser.uid, reporterName: (this.userProfile && this.userProfile.name) || "عضو", timestamp: Date.now() });
+    this.showToast("تم إرسال البلاغ بنجاح ✓"); this.closeReportModal();
   },
 
   addPoints: async function (amount) {
@@ -342,59 +183,41 @@ const ArabiyoonCore = {
       if (this.userProfile) this.userProfile.points = updated;
     } catch (e) {}
   },
-
   blockUser: async function (targetUid, targetName) {
-    if (!this.currentUser || !targetUid || targetUid === this.currentUser.uid) return false;
-    if (targetUid === ADMIN_UID) { this.showToast("لا يمكن حظر مؤسس الموقع"); return false; }
-    if (!confirm(`هل تريد حظر (${targetName || "هذا العضو"}) ومنعه من مراسلتك؟`)) return false;
+    if (!this.currentUser || !targetUid || targetUid === this.currentUser.uid || targetUid === ADMIN_UID) return false;
+    if (!confirm(`هل تريد حظر (${targetName || "هذا العضو"})؟`)) return false;
     await set(ref(db, `blocks/${this.currentUser.uid}/${targetUid}`), true);
-    this.showToast(`تم حظر (${targetName || "العضو"}) ✓`);
-    return true;
+    this.showToast("تم الحظر ✓"); return true;
   },
-  unblockUser: async function (targetUid, targetName) {
+  unblockUser: async function (targetUid) {
     if (!this.currentUser || !targetUid) return false;
     await remove(ref(db, `blocks/${this.currentUser.uid}/${targetUid}`));
-    this.showToast(`تم فك الحظر عن (${targetName || "العضو"}) ✓`);
-    return true;
+    this.showToast("تم فك الحظر ✓"); return true;
   },
-
   isAdmin: function () { return !!(this.currentUser && this.currentUser.uid === ADMIN_UID); },
   isStaff: function () {
     if (this.isAdmin()) return true;
     const r = (this.userProfile && this.userProfile.rank) ? String(this.userProfile.rank) : "";
     return ["المؤسس", "المدير", "مدير الموقع", "أداري", "إداري", "أدارية", "مشرف", "مشرفة"].some((k) => r.includes(k));
   },
-
-  formatTime: function (ts) {
-    if (!ts) return "الآن";
-    return new Date(ts).toLocaleString("ar-IQ", { hour: "2-digit", minute: "2-digit", day: "numeric", month: "short" });
-  },
+  formatTime: function (ts) { return !ts ? "الآن" : new Date(ts).toLocaleString("ar-IQ", { hour: "2-digit", minute: "2-digit", day: "numeric", month: "short" }); },
   formatRelativeTime: function (ts) {
     if (!ts || isNaN(ts)) return "الآن";
     const diff = Math.floor((Date.now() - Number(ts)) / 1000);
     if (diff < 60) return "الآن";
-    const m = Math.floor(diff / 60);
-    if (m < 60) return `منذ ${m} د`;
-    const h = Math.floor(m / 60);
-    if (h < 24) return `منذ ${h} س`;
-    const d = Math.floor(h / 24);
-    if (d < 7) return `منذ ${d} ي`;
+    const m = Math.floor(diff / 60); if (m < 60) return `منذ ${m} د`;
+    const h = Math.floor(m / 60); if (h < 24) return `منذ ${h} س`;
+    const d = Math.floor(h / 24); if (d < 7) return `منذ ${d} ي`;
     return this.formatTime(ts);
   },
-
-  /* ===== رفع الصور عبر ImgBB API الجديد ===== */
   uploadImage: async function (file) {
     if (!file) throw new Error("لم يتم اختيار صورة");
-    const fd = new FormData();
-    fd.append("image", file);
+    const fd = new FormData(); fd.append("image", file);
     const res = await fetch(`https://api.imgbb.com/1/upload?key=${IMGBB_KEY}`, { method: "POST", body: fd });
     const data = await res.json();
-    if (data && data.success && data.data) {
-      return (data.data.image && data.data.image.url) || data.data.display_url || data.data.url;
-    }
-    throw new Error("فشل رفع الصورة إلى السيرفر");
+    if (data && data.success && data.data) return (data.data.image && data.data.image.url) || data.data.display_url || data.data.url;
+    throw new Error("فشل رفع الصورة");
   },
-
   sendWelcomeMessageFromAdmin: async function (newUid, newName) {
     if (!newUid || newUid === ADMIN_UID) return;
     try {
@@ -403,396 +226,223 @@ const ArabiyoonCore = {
       if (aSnap.exists() && aSnap.val().avatar) adminAv = aSnap.val().avatar;
       const roomId = [ADMIN_UID, newUid].sort().join("_");
       const mRef = push(ref(db, "privateMessages/" + roomId));
-      await set(mRef, {
-        id: mRef.key, senderUid: ADMIN_UID, senderName: "إدارة العربيون", senderAvatar: adminAv,
-        receiverUid: newUid,
-        text: `أهلاً بك يا ${newName} في منصة العربيون 👑\nيسعدنا انضمامك إلى مجتمعنا الراقي، نتمنى لك أوقاتاً مميزة!`,
-        read: false, timestamp: Date.now()
-      });
+      await set(mRef, { id: mRef.key, senderUid: ADMIN_UID, senderName: "إدارة العربيون", senderAvatar: adminAv, receiverUid: newUid, text: `أهلاً بك يا ${newName} في منصة العربيون ✨\nيسعدنا انضمامك إلينا ونتمنى لك أوقاتاً ممتعة!`, read: false, timestamp: Date.now() });
     } catch (e) {}
   },
-
   syncUserEverywhere: async function (uid, newName, newAvatar, extraFields) {
-    const updates = {};
-    updates[`users/${uid}/name`] = newName;
-    updates[`users/${uid}/avatar`] = newAvatar;
+    const updates = {}; updates[`users/${uid}/name`] = newName; updates[`users/${uid}/avatar`] = newAvatar;
     if (extraFields) Object.keys(extraFields).forEach((k) => { updates[`users/${uid}/${k}`] = extraFields[k]; });
     const onSnap = await get(ref(db, `online/${uid}`));
     if (onSnap.exists()) { updates[`online/${uid}/name`] = newName; updates[`online/${uid}/avatar`] = newAvatar; }
     await update(ref(db), updates);
   },
-
   syncUserRankEverywhere: async function (uid, newRank) {
-    const updates = {};
-    updates[`users/${uid}/rank`] = newRank;
+    const updates = {}; updates[`users/${uid}/rank`] = newRank;
     const onSnap = await get(ref(db, `online/${uid}`));
     if (onSnap.exists()) updates[`online/${uid}/rank`] = newRank;
     await update(ref(db), updates);
   },
-
   sendNotification: async function (targetUid, type, text, linkUrl) {
     if (!targetUid || !this.currentUser || targetUid === this.currentUser.uid || type === "message") return;
-    let icon = "fa-bell", color = "#f5d061";
-    if (type === "like") { icon = "fa-heart"; color = "#fb7185"; }
-    else if (type === "comment" || type === "reply") { icon = "fa-comment"; color = "#38bdf8"; }
+    let icon = "fa-bell", color = "#5282f5";
+    if (type === "like") { icon = "fa-heart"; color = "#f43f5e"; }
+    else if (type === "comment" || type === "reply") { icon = "fa-comment"; color = "#5282f5"; }
     else if (type === "friend") { icon = "fa-user-plus"; color = "#10b981"; }
-    else if (type === "system") { icon = "fa-crown"; color = "#f5d061"; }
     const nRef = push(ref(db, "notifications/" + targetUid));
     await set(nRef, { id: nRef.key, icon, color, text, linkUrl: linkUrl || "index.html", read: false, timestamp: Date.now() });
   },
-
   showToast: function (msg) {
     let t = document.getElementById("arbToast");
-    if (!t) {
-      t = document.createElement("div");
-      t.id = "arbToast";
-      t.className = "arb-toast hidden";
-      document.body.appendChild(t);
-    }
-    t.innerHTML = `<i class="fa-solid fa-sparkles" style="color:#f5d061; margin-left:6px;"></i> ${this.escapeHtml(msg)}`;
-    t.classList.remove("hidden");
-    clearTimeout(window._arbToastT);
-    window._arbToastT = setTimeout(() => t.classList.add("hidden"), 2800);
+    if (!t) { t = document.createElement("div"); t.id = "arbToast"; t.className = "arb-toast hidden"; document.body.appendChild(t); }
+    t.innerText = msg; t.classList.remove("hidden");
+    clearTimeout(window._arbToastT); window._arbToastT = setTimeout(() => t.classList.add("hidden"), 2500);
   },
-
   showSplash: function () {
     if (document.getElementById("arbSplash")) return;
-    const s = document.createElement("div");
-    s.id = "arbSplash";
-    s.className = "arb-splash";
-    s.innerHTML = `
-      <div class="arb-splash-box">
-        <div class="arb-splash-crest"><i class="fa-solid fa-crown"></i></div>
-        <div class="arb-splash-name">العربيون</div>
-        <div class="arb-splash-sub">جاري الدخول إلى الديوان...</div>
-      </div>
-    `;
+    const s = document.createElement("div"); s.id = "arbSplash"; s.className = "arb-splash";
+    s.innerHTML = `<div class="arb-splash-box"><div class="arb-splash-name">العربيون</div><div class="arb-splash-sub">جاري التحميل...</div></div>`;
     document.body.appendChild(s);
   },
-  hideSplash: function () {
-    const s = document.getElementById("arbSplash");
-    if (s) { s.style.opacity = "0"; setTimeout(() => s.remove(), 250); }
-  },
-
+  hideSplash: function () { const s = document.getElementById("arbSplash"); if (s) { s.style.opacity = "0"; setTimeout(() => s.remove(), 220); } },
   setupPwa: function () {
-    document.documentElement.dir = "rtl";
-    document.documentElement.lang = "ar";
-    this.applyThemeMode(this.getThemeMode());
-    if (!document.getElementById("arb-manifest")) {
-      const m = document.createElement("link"); m.id = "arb-manifest"; m.rel = "manifest"; m.href = "manifest.json"; document.head.appendChild(m);
-    }
-    if (!document.querySelector('meta[name="theme-color"]')) {
-      const t = document.createElement("meta"); t.name = "theme-color"; t.content = this.getThemeMode() === "light" ? "#f6f4ef" : "#090d16"; document.head.appendChild(t);
-    }
+    document.documentElement.dir = "rtl"; document.documentElement.lang = "ar";
+    if (!document.getElementById("arb-manifest")) { const m = document.createElement("link"); m.id = "arb-manifest"; m.rel = "manifest"; m.href = "manifest.json"; document.head.appendChild(m); }
     if ("serviceWorker" in navigator) navigator.serviceWorker.register("./sw.js").catch(() => {});
-    window.addEventListener("beforeinstallprompt", (e) => {
-      e.preventDefault();
-      this.deferredInstallPrompt = e;
-      const b = document.getElementById("arbInstallBtn");
-      if (b) b.classList.remove("hidden");
-    });
+    window.addEventListener("beforeinstallprompt", (e) => { e.preventDefault(); this.deferredInstallPrompt = e; const b = document.getElementById("arbInstallBtn"); if (b) b.classList.remove("hidden"); });
   },
   triggerPwaInstall: async function () {
-    if (!this.deferredInstallPrompt) {
-      this.showToast("للتثبيت: افتح قائمة المتصفح ثم (إضافة إلى الشاشة الرئيسية)");
-      return;
-    }
-    this.deferredInstallPrompt.prompt();
-    this.deferredInstallPrompt = null;
+    if (!this.deferredInstallPrompt) { this.showToast("من قائمة المتصفح اختر (إضافة إلى الشاشة الرئيسية)"); return; }
+    this.deferredInstallPrompt.prompt(); this.deferredInstallPrompt = null;
   },
 
   injectStyles: function () {
     this.setupPwa();
-    if (!document.getElementById("arb-fa")) {
-      const fa = document.createElement("link"); fa.id = "arb-fa"; fa.rel = "stylesheet";
-      fa.href = "https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css";
-      document.head.appendChild(fa);
-    }
-    if (!document.getElementById("arb-font")) {
-      const gf = document.createElement("link"); gf.id = "arb-font"; gf.rel = "stylesheet";
-      gf.href = "https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap";
-      document.head.appendChild(gf);
-    }
+    if (!document.getElementById("arb-fa")) { const fa = document.createElement("link"); fa.id = "arb-fa"; fa.rel = "stylesheet"; fa.href = "https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"; document.head.appendChild(fa); }
+    if (!document.getElementById("arb-font")) { const gf = document.createElement("link"); gf.id = "arb-font"; gf.rel = "stylesheet"; gf.href = "https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap"; document.head.appendChild(gf); }
     if (!document.getElementById("arb-core-css")) {
-      const st = document.createElement("style");
-      st.id = "arb-core-css";
+      const st = document.createElement("style"); st.id = "arb-core-css";
       st.textContent = `
         :root {
-          --arb-bg: linear-gradient(165deg, #f9fafc 0%, #f1f3f7 52%, #e9edf3 100%);
-          --arb-surface: rgba(255, 255, 255, 0.84);
-          --arb-surface-2: rgba(255, 255, 255, 0.96);
-          --arb-surface-soft: rgba(241, 244, 249, 0.85);
-          --arb-border: rgba(28, 28, 30, 0.08);
-          --arb-border-subtle: rgba(28, 28, 30, 0.06);
-          --arb-text: #1c1c1e;
-          --arb-text-muted: #6e6e73;
-          --arb-gold: #1c1c1e;
-          --arb-gold-deep: #2c2c2e;
-          --arb-accent: #1c1c1e;
+          --arb-bg: #ffffff;
+          --arb-surface: #f2f6ff;
+          --arb-surface-2: #f6f7f9;
+          --arb-surface-soft: #f2f6ff;
+          --arb-border: rgba(82, 130, 245, 0.12);
+          --arb-border-subtle: rgba(15, 23, 42, 0.05);
+          --arb-text: #1e293b;
+          --arb-text-muted: #64748b;
+          --arb-gold: #5282f5;
           --arb-emerald: #10b981;
           --arb-crimson: #e11d48;
-          --arb-shadow: 0 8px 24px rgba(15, 23, 42, 0.055), 0 1px 2px rgba(15, 23, 42, 0.04), inset 0 1px 0 rgba(255, 255, 255, 0.96);
-          --arb-input-bg: rgba(255, 255, 255, 0.92);
-          --arb-dock-bg: rgba(250, 251, 253, 0.86);
+          --arb-input-bg: #f6f7f9;
         }
-
         * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-        html, body { max-width: 100%; overflow-x: hidden; }
+        html, body { max-width: 100%; overflow-x: hidden; background: #ffffff; }
         body {
           margin: 0;
-          padding: calc(58px + env(safe-area-inset-top)) 0 calc(78px + env(safe-area-inset-bottom)) 0;
-          font-family: -apple-system, BlinkMacSystemFont, "SF Pro Arabic", "SF Pro Display", "SF Pro Text", "IBM Plex Sans Arabic", "Helvetica Neue", sans-serif !important;
-          background: var(--arb-bg);
-          background-attachment: fixed;
-          color: var(--arb-text);
-          text-align: right;
-          -webkit-font-smoothing: antialiased;
-        }
-        body, input, textarea, button, select {
+          padding: calc(64px + env(safe-area-inset-top)) 0 calc(80px + env(safe-area-inset-bottom)) 0;
           font-family: -apple-system, BlinkMacSystemFont, "SF Pro Arabic", "SF Pro Display", "IBM Plex Sans Arabic", sans-serif !important;
+          background: #ffffff; color: var(--arb-text); text-align: right; -webkit-font-smoothing: antialiased;
         }
+        body, input, textarea, button, select { font-family: -apple-system, BlinkMacSystemFont, "SF Pro Arabic", "SF Pro Display", "IBM Plex Sans Arabic", sans-serif !important; }
         input, textarea, select { -webkit-appearance: none; font-size: 15px; }
         a { color: inherit; }
 
-        .arb-shell { width: 100%; max-width: 460px; margin: 0 auto; padding: 0 10px; }
+        .arb-shell { width: 100%; max-width: 460px; margin: 0 auto; padding: 0 16px; }
         .hidden { display: none !important; }
-        .arb-row-between { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
-        .arb-flex { display: flex; align-items: center; gap: 8px; }
+        .arb-row-between { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+        .arb-flex { display: flex; align-items: center; gap: 10px; }
 
-        /* ===== شريط علوي نحيف بستايل تطبيق آيفون (سطر واحد فقط) ===== */
-        .ios-navbar {
-          position: fixed;
-          top: 0; left: 0; right: 0;
-          height: calc(52px + env(safe-area-inset-top));
-          padding: env(safe-area-inset-top) 12px 0 12px;
-          background: rgba(248, 250, 252, 0.82);
-          backdrop-filter: blur(22px);
-          -webkit-backdrop-filter: blur(22px);
-          border-bottom: 1px solid rgba(28, 28, 30, 0.07);
-          z-index: 950;
-          display: flex;
-          align-items: center;
-          justify-content: center;
+        .silky-navbar {
+          position: fixed; top: 0; left: 0; right: 0;
+          height: calc(60px + env(safe-area-inset-top));
+          padding: env(safe-area-inset-top) 16px 0 16px;
+          background: rgba(255, 255, 255, 0.92);
+          backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px);
+          z-index: 950; display: flex; align-items: center; justify-content: center;
         }
-        .ios-navbar-inner {
-          width: 100%; max-width: 460px;
-          display: flex; align-items: center; justify-content: space-between; gap: 8px;
-        }
-        .ios-brand {
-          display: inline-flex; align-items: center; gap: 7px; text-decoration: none;
-          font-size: 19px; font-weight: 800; color: #1c1c1e; letter-spacing: -0.3px;
-        }
-        .ios-brand-mark {
-          width: 28px; height: 28px; border-radius: 7px;
-          background: linear-gradient(180deg, #3a3a3c 0%, #1c1c1e 100%);
-          color: #ffffff; font-size: 13px;
-          display: inline-flex; align-items: center; justify-content: center;
-          box-shadow: 0 4px 10px rgba(28, 28, 30, 0.18), inset 0 1px 0 rgba(255,255,255,0.25);
-        }
-        .ios-nav-actions { display: flex; align-items: center; gap: 6px; }
-
-        /* ===== البطاقة الزجاجية الثلجية Soft 3D (استدارة خفيفة 10px) ===== */
-        .arb-card {
-          background: var(--arb-surface);
-          backdrop-filter: blur(20px);
-          -webkit-backdrop-filter: blur(20px);
-          border: 1px solid rgba(255, 255, 255, 0.92);
-          border-radius: 10px;
-          padding: 12px;
-          margin: 10px 0;
-          box-shadow: var(--arb-shadow);
-        }
-
-        .arb-section-head {
-          display: flex; align-items: center; justify-content: space-between;
-          padding-bottom: 9px; margin-bottom: 10px;
-          border-bottom: 1px solid var(--arb-border-subtle);
-          font-size: 14px; font-weight: 700; color: #1c1c1e;
-        }
+        .silky-navbar-inner { width: 100%; max-width: 460px; display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+        .silky-page-title { font-size: 21px; font-weight: 700; color: #1e293b; text-decoration: none; letter-spacing: -0.3px; }
+        .silky-nav-group { display: flex; align-items: center; gap: 9px; }
 
         .arb-icon-btn {
-          position: relative; width: 34px; height: 34px; border-radius: 8px;
+          position: relative; width: 40px; height: 40px; border-radius: 13px;
           display: inline-flex; align-items: center; justify-content: center;
-          background: rgba(255, 255, 255, 0.88); color: #1c1c1e;
-          border: 1px solid rgba(28, 28, 30, 0.08);
-          box-shadow: 0 2px 6px rgba(15, 23, 42, 0.05), inset 0 1px 0 #ffffff;
-          font-size: 14px; text-decoration: none; cursor: pointer;
-          transition: transform 0.14s ease;
+          background: #eff4ff; color: #4f7df3; border: none; font-size: 15px;
+          text-decoration: none; cursor: pointer; transition: transform 0.14s ease, background 0.15s ease;
         }
-        .arb-icon-btn:active { transform: scale(0.93); }
-        .arb-icon-btn.gold-solid {
-          background: linear-gradient(180deg, #323234 0%, #1c1c1e 100%);
-          color: #ffffff; border: none;
-          box-shadow: 0 4px 10px rgba(28, 28, 30, 0.2), inset 0 1px 0 rgba(255,255,255,0.22);
-        }
+        .arb-icon-btn:active { transform: scale(0.93); background: #e2ecff; }
+        .arb-icon-btn.gold-solid { background: #eff4ff; color: #4f7df3; }
 
         .arb-badge {
-          position: absolute; top: -4px; left: -4px; min-width: 16px; height: 16px; padding: 0 4px;
-          border-radius: 999px; background: #e11d48; color: #fff; font-size: 9.5px; font-weight: 700;
-          display: flex; align-items: center; justify-content: center; border: 1.5px solid #ffffff;
+          position: absolute; top: -3px; left: -3px; min-width: 17px; height: 17px; padding: 0 4px;
+          border-radius: 999px; background: #5282f5; color: #ffffff; font-size: 9.5px; font-weight: 700;
+          display: flex; align-items: center; justify-content: center; border: 2px solid #ffffff;
         }
         .arb-badge.green { background: #10b981; }
 
-        .arb-av-frame {
-          position: relative; width: 42px; height: 42px; padding: 2px; border-radius: 10px; flex-shrink: 0;
-          background: linear-gradient(145deg, #ffffff, #d1d5db);
-          box-shadow: 0 3px 8px rgba(15, 23, 42, 0.08);
-        }
-        .arb-av-frame img { width: 100%; height: 100%; border-radius: 8px; object-fit: cover; display: block; background: #e5e7eb; }
+        .arb-card { background: #f2f6ff; border-radius: 20px; padding: 16px 18px; margin: 12px 0; border: none; }
+        .arb-card.alt-gray { background: #f6f7f9; }
+        .arb-section-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; font-size: 15px; font-weight: 700; color: #1e293b; }
 
-        /* ===== القائمة الجانبية الزجاجية ===== */
-        .arb-drawer-ov { position: fixed; inset: 0; background: rgba(15, 23, 42, 0.36); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); z-index: 1000; opacity: 0; visibility: hidden; transition: all 0.24s; }
+        .arb-av-frame { position: relative; width: 38px; height: 38px; border-radius: 50%; flex-shrink: 0; background: #e2e8f0; }
+        .arb-av-frame img { width: 100%; height: 100%; border-radius: 50%; object-fit: cover; display: block; }
+
+        .arb-drawer-ov { position: fixed; inset: 0; background: rgba(15, 23, 42, 0.28); backdrop-filter: blur(5px); -webkit-backdrop-filter: blur(5px); z-index: 1000; opacity: 0; visibility: hidden; transition: all 0.24s; }
         .arb-drawer-ov.open { opacity: 1; visibility: visible; }
         .arb-drawer {
           position: fixed; top: 0; right: -295px; width: 280px; max-width: 84vw; height: 100%;
-          background: rgba(248, 250, 252, 0.96); backdrop-filter: blur(24px); -webkit-backdrop-filter: blur(24px);
-          border-left: 1px solid rgba(28, 28, 30, 0.08);
-          padding: calc(14px + env(safe-area-inset-top)) 12px calc(24px + env(safe-area-inset-bottom)) 12px;
+          background: #ffffff; padding: calc(18px + env(safe-area-inset-top)) 16px calc(24px + env(safe-area-inset-bottom)) 16px;
           z-index: 1001; transition: right 0.26s cubic-bezier(0.2, 0.9, 0.2, 1); overflow-y: auto;
+          box-shadow: -12px 0 40px rgba(15, 23, 42, 0.08);
         }
         .arb-drawer-ov.open .arb-drawer { right: 0; }
         .arb-drawer-link {
-          display: flex; align-items: center; gap: 10px; width: 100%;
-          padding: 10px 12px; margin: 5px 0; border-radius: 8px;
-          background: rgba(255, 255, 255, 0.86); border: 1px solid rgba(28, 28, 30, 0.06);
-          color: #1c1c1e; text-decoration: none; font-size: 13px; font-weight: 600; cursor: pointer; text-align: right;
-          box-shadow: 0 2px 5px rgba(15, 23, 42, 0.03), inset 0 1px 0 #ffffff;
+          display: flex; align-items: center; gap: 11px; width: 100%; padding: 11px 14px; margin: 6px 0; border-radius: 14px;
+          background: #f6f7f9; border: none; color: #1e293b; text-decoration: none; font-size: 13.5px; font-weight: 600; cursor: pointer; text-align: right;
         }
-        .arb-drawer-link i { width: 18px; text-align: center; color: #3a3a3c; }
-        .arb-drawer-link.active { background: linear-gradient(180deg, #323234 0%, #1c1c1e 100%); color: #ffffff; border: none; }
-        .arb-drawer-link.active i { color: #ffffff; }
-        .arb-drawer-link.vip-special { background: linear-gradient(135deg, #1c1c1e, #3f3f46); color: #fde047; border: none; }
-        .arb-drawer-link.vip-special i { color: #fde047; }
+        .arb-drawer-link i { width: 18px; text-align: center; color: #5282f5; }
+        .arb-drawer-link.active { background: #eff4ff; color: #4f7df3; font-weight: 700; }
+        .arb-drawer-link.vip-special { background: #5282f5; color: #ffffff; }
+        .arb-drawer-link.vip-special i { color: #ffffff; }
 
-        /* ===== شريط التنقل السفلي بستايل آيفون (ملتصق بالأسفل بزجاج بخاري) ===== */
-        .ios-tabbar {
-          position: fixed; bottom: 0; left: 0; right: 0;
-          background: var(--arb-dock-bg);
-          backdrop-filter: blur(24px); -webkit-backdrop-filter: blur(24px);
-          border-top: 1px solid rgba(28, 28, 30, 0.08);
-          padding: 6px 8px calc(6px + env(safe-area-inset-bottom)) 8px;
-          z-index: 960;
-          display: flex; justify-content: center;
+        .silky-tabbar {
+          position: fixed; bottom: 0; left: 0; right: 0; background: rgba(255, 255, 255, 0.94);
+          backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); border-top: 1px solid rgba(15, 23, 42, 0.05);
+          padding: 7px 10px calc(7px + env(safe-area-inset-bottom)) 10px; z-index: 960; display: flex; justify-content: center;
         }
-        .ios-tabbar-inner {
-          width: 100%; max-width: 460px;
-          display: flex; align-items: center; justify-content: space-around;
-        }
-        .ios-tab-item {
-          flex: 1; display: flex; flex-direction: column; align-items: center; gap: 3px;
-          text-decoration: none; color: #8e8e93; font-size: 10px; font-weight: 600;
-          padding: 4px 0; transition: color 0.15s;
-        }
-        .ios-tab-item i { font-size: 18px; }
-        .ios-tab-item.active { color: #1c1c1e; font-weight: 700; }
+        .silky-tabbar-inner { width: 100%; max-width: 460px; display: flex; align-items: center; justify-content: space-around; }
+        .silky-tab-item { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 3px; text-decoration: none; color: #94a3b8; font-size: 10.5px; font-weight: 600; padding: 3px 0; }
+        .silky-tab-item i { font-size: 17px; }
+        .silky-tab-item.active { color: #5282f5; font-weight: 700; }
 
-        /* ===== الأزرار والحقول (Soft 3D + استدارة خفيفة 8px) ===== */
         .arb-btn {
           display: inline-flex; align-items: center; justify-content: center; gap: 6px;
-          padding: 9px 15px; border-radius: 8px; font-size: 13px; font-weight: 700;
-          cursor: pointer; text-decoration: none; border: 1px solid transparent; transition: transform 0.14s ease;
+          padding: 8px 18px; border-radius: 999px; font-size: 13px; font-weight: 600;
+          cursor: pointer; text-decoration: none; border: none; transition: transform 0.14s ease;
         }
         .arb-btn:active { transform: scale(0.96); }
-        .arb-btn-gold {
-          background: linear-gradient(180deg, #323234 0%, #1c1c1e 100%);
-          color: #ffffff;
-          box-shadow: 0 5px 14px rgba(28, 28, 30, 0.18), inset 0 1px 0 rgba(255,255,255,0.22);
-        }
-        .arb-btn-emerald { background: linear-gradient(180deg, #10b981 0%, #059669 100%); color: #ffffff; box-shadow: 0 4px 12px rgba(16,185,129,0.22); }
-        .arb-btn-danger { background: linear-gradient(180deg, #f43f5e 0%, #e11d48 100%); color: #ffffff; }
-        .arb-btn-ghost {
-          background: rgba(255, 255, 255, 0.9); color: #1c1c1e;
-          border-color: rgba(28, 28, 30, 0.1);
-          box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04), inset 0 1px 0 #ffffff;
-        }
-        .arb-btn-full { display: flex; width: 100%; padding: 11px; }
+        .arb-btn-gold { background: #5282f5; color: #ffffff; }
+        .arb-btn-emerald { background: #10b981; color: #ffffff; }
+        .arb-btn-danger { background: #f43f5e; color: #ffffff; }
+        .arb-btn-ghost { background: #eff4ff; color: #4f7df3; }
+        .arb-btn-full { display: flex; width: 100%; padding: 12px; }
 
         .arb-input, .arb-textarea, .arb-select {
-          display: block; width: 100%; padding: 10px 12px; margin: 6px 0;
-          border-radius: 8px; border: 1px solid rgba(28, 28, 30, 0.1);
-          background: var(--arb-input-bg); color: #1c1c1e;
+          display: block; width: 100%; padding: 11px 14px; margin: 6px 0;
+          border-radius: 14px; border: 1px solid transparent; background: #ffffff; color: #1e293b;
           font-size: 14.5px; font-weight: 500; text-align: right; outline: none;
-          box-shadow: inset 0 1px 3px rgba(15, 23, 42, 0.04);
         }
-        .arb-input:focus, .arb-textarea:focus { border-color: #1c1c1e; box-shadow: 0 0 0 3px rgba(28, 28, 30, 0.08); }
-        .arb-textarea { min-height: 84px; resize: vertical; line-height: 1.65; }
+        body > .arb-shell > .arb-input, .arb-modal-card .arb-input, .arb-modal-card .arb-textarea { background: #f6f7f9; }
+        .arb-input:focus, .arb-textarea:focus { border-color: rgba(82, 130, 245, 0.45); }
+        .arb-textarea { min-height: 88px; resize: vertical; line-height: 1.65; }
 
-        /* ===== الرتب والمستويات ===== */
-        .arb-rank { display: inline-flex; align-items: center; gap: 3px; padding: 2px 7px; border-radius: 6px; font-size: 10px; font-weight: 700; }
-        .arb-rank-founder { background: #1c1c1e; color: #f5d061; }
-        .arb-rank-admin   { background: #4f46e5; color: #fff; }
-        .arb-rank-mod     { background: #059669; color: #fff; }
-        .arb-rank-vip     { background: #d97706; color: #fff; }
-        .arb-rank-member  { background: rgba(28, 28, 30, 0.07); color: #3a3a3c; }
+        .arb-rank { display: inline-flex; align-items: center; gap: 3px; padding: 2px 9px; border-radius: 999px; font-size: 10.5px; font-weight: 600; }
+        .arb-rank-founder { background: #5282f5; color: #ffffff; }
+        .arb-rank-admin   { background: #eff4ff; color: #4f7df3; }
+        .arb-rank-mod     { background: #ecfdf5; color: #059669; }
+        .arb-rank-vip     { background: #fef3c7; color: #b45309; }
+        .arb-rank-member  { background: rgba(100, 116, 139, 0.1); color: #64748b; }
 
-        .arb-lvl-pill {
-          position: absolute; top: -5px; right: -5px; z-index: 6;
-          padding: 1px 5px; border-radius: 6px; font-size: 8.5px; font-weight: 800;
-          background: #1c1c1e; color: #ffffff; border: 1.5px solid #ffffff; pointer-events: none;
-        }
+        .arb-lvl-pill { position: absolute; top: -4px; right: -4px; z-index: 6; padding: 1px 5px; border-radius: 999px; font-size: 8.5px; font-weight: 700; background: #5282f5; color: #ffffff; border: 1.5px solid #ffffff; pointer-events: none; }
+        .arb-crown-float { position: absolute; top: -10px; left: -3px; z-index: 9; font-size: 12px; pointer-events: none; }
+        .arb-vip-badge { display: inline-flex; align-items: center; gap: 3px; padding: 2px 9px; border-radius: 999px; font-size: 10px; font-weight: 700; vertical-align: middle; }
+        .arb-vip-badge-bronze { background: #fef3c7; color: #92400e; } .arb-vip-badge-silver { background: #f1f5f9; color: #475569; }
+        .arb-vip-badge-gold { background: #fef08a; color: #854d0e; } .arb-vip-badge-diamond { background: #e0f2fe; color: #0369a1; }
+        .arb-vip-badge-royal { background: #5282f5; color: #ffffff; }
 
-        /* ===== شارات وإطارات وبطاقات الـ VIP (5 فئات متدرجة) ===== */
-        .arb-crown-float { position: absolute; top: -11px; left: -4px; z-index: 9; font-size: 13px; filter: drop-shadow(0 2px 3px rgba(0,0,0,0.35)); pointer-events: none; }
-        .arb-vip-badge { display: inline-flex; align-items: center; gap: 3px; padding: 2px 7px; border-radius: 6px; font-size: 9.5px; font-weight: 800; vertical-align: middle; }
-        .arb-vip-badge-bronze  { background: linear-gradient(135deg, #d97706, #92400e); color: #fff; }
-        .arb-vip-badge-silver  { background: linear-gradient(135deg, #94a3b8, #475569); color: #fff; }
-        .arb-vip-badge-gold    { background: linear-gradient(135deg, #f59e0b, #b45309); color: #fff; }
-        .arb-vip-badge-diamond { background: linear-gradient(135deg, #0ea5e9, #2563eb); color: #fff; }
-        .arb-vip-badge-royal   { background: linear-gradient(135deg, #1c1c1e, #4c1d95, #be123c); color: #fde047; }
+        .arb-vip-frame-bronze { padding: 2px; background: #d97706 !important; } .arb-vip-frame-silver { padding: 2px; background: #94a3b8 !important; }
+        .arb-vip-frame-gold { padding: 2px; background: #f59e0b !important; } .arb-vip-frame-diamond { padding: 2px; background: #38bdf8 !important; }
+        .arb-vip-frame-royal { padding: 2px; background: linear-gradient(135deg, #5282f5, #818cf8) !important; }
 
-        .arb-vip-frame-bronze  { background: linear-gradient(135deg, #f59e0b, #92400e) !important; }
-        .arb-vip-frame-silver  { background: linear-gradient(135deg, #e2e8f0, #64748b) !important; }
-        .arb-vip-frame-gold    { background: linear-gradient(135deg, #fde047, #d97706) !important; }
-        .arb-vip-frame-diamond { background: linear-gradient(135deg, #38bdf8, #2563eb, #7c3aed) !important; }
-        .arb-vip-frame-royal   { background: linear-gradient(135deg, #f5d061, #e11d48, #1c1c1e) !important; }
+        .arb-vip-card-bronze { background: #fdfaf5 !important; } .arb-vip-card-silver { background: #f6f8fb !important; }
+        .arb-vip-card-gold { background: #fefcf3 !important; } .arb-vip-card-diamond { background: #f0f7ff !important; }
+        .arb-vip-card-royal { background: #eef4ff !important; }
 
-        .arb-vip-card-bronze  { border-right: 3.5px solid #d97706 !important; }
-        .arb-vip-card-silver  { border-right: 3.5px solid #64748b !important; }
-        .arb-vip-card-gold    { border-right: 3.5px solid #f59e0b !important; }
-        .arb-vip-card-diamond { border-right: 3.5px solid #0ea5e9 !important; }
-        .arb-vip-card-royal   { border-right: 3.5px solid #1c1c1e !important; box-shadow: 0 10px 28px rgba(28, 28, 30, 0.1), inset 0 1px 0 #ffffff !important; }
+        .arb-vip-photo-bronze { border: 2px solid #d97706 !important; } .arb-vip-photo-silver { border: 2px solid #94a3b8 !important; }
+        .arb-vip-photo-gold { border: 2px solid #f59e0b !important; } .arb-vip-photo-diamond { border: 2px solid #38bdf8 !important; }
+        .arb-vip-photo-royal { border: 2px solid #5282f5 !important; }
 
-        .arb-vip-photo-bronze  { border: 2px solid #d97706 !important; }
-        .arb-vip-photo-silver  { border: 2px solid #94a3b8 !important; }
-        .arb-vip-photo-gold    { border: 2px solid #f59e0b !important; }
-        .arb-vip-photo-diamond { border: 2px solid #0ea5e9 !important; }
-        .arb-vip-photo-royal   { border: 2.5px solid #1c1c1e !important; }
-
-        .arb-medals-box { background: var(--arb-surface-soft); border: 1px solid var(--arb-border); border-radius: 10px; padding: 10px; margin: 8px 0; text-align: center; }
-        .arb-medals-title { font-size: 12px; font-weight: 700; color: #1c1c1e; margin-bottom: 8px; }
+        .arb-medals-box { background: #ffffff; border-radius: 16px; padding: 12px; margin: 8px 0; text-align: center; }
+        .arb-medals-title { font-size: 12.5px; font-weight: 700; color: #1e293b; margin-bottom: 8px; }
         .arb-medals-grid { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; }
-        .arb-medal-chip { display: inline-flex; align-items: center; gap: 4px; padding: 4px 10px; border-radius: 6px; font-size: 11px; font-weight: 700; color: #fff; }
-        .arb-m-bronze  { background: #b45309; } .arb-m-silver  { background: #475569; } .arb-m-gold { background: #d97706; }
-        .arb-m-diamond { background: #0284c7; } .arb-m-royal   { background: #1c1c1e; color: #fde047; } .arb-m-fire { background: #dc2626; }
+        .arb-medal-chip { display: inline-flex; align-items: center; gap: 4px; padding: 5px 11px; border-radius: 999px; font-size: 11px; font-weight: 600; background: #eff4ff; color: #4f7df3; }
 
-        .arb-pinned-banner {
-          background: rgba(28, 28, 30, 0.92); color: #ffffff;
-          border-radius: 8px; padding: 9px 12px; margin: 8px 0; font-size: 12px; font-weight: 600;
-        }
-        .arb-info-note { background: var(--arb-surface-soft); border: 1px solid var(--arb-border-subtle); border-radius: 8px; padding: 11px; font-size: 12.5px; font-weight: 600; text-align: center; color: var(--arb-text-muted); }
+        .arb-pinned-banner { background: #eff4ff; color: #4f7df3; border-radius: 16px; padding: 11px 14px; margin: 8px 0; font-size: 12.5px; font-weight: 600; }
+        .arb-info-note { background: #f6f7f9; border-radius: 16px; padding: 14px; font-size: 13px; font-weight: 500; text-align: center; color: #64748b; }
 
-        .arb-toast {
-          position: fixed; top: calc(60px + env(safe-area-inset-top)); left: 50%; transform: translateX(-50%);
-          background: rgba(28, 28, 30, 0.94); color: #ffffff; backdrop-filter: blur(12px);
-          border-radius: 8px; padding: 9px 16px; font-size: 12.5px; font-weight: 600; z-index: 99998;
-          box-shadow: 0 10px 26px rgba(15, 23, 42, 0.22); max-width: 90%; text-align: center;
-        }
-        .arb-splash { position: fixed; inset: 0; background: #f3f5f8; z-index: 99999; display: flex; align-items: center; justify-content: center; transition: opacity 0.24s; }
-        .arb-splash-box { text-align: center; padding: 26px 34px; border-radius: 12px; background: rgba(255,255,255,0.9); border: 1px solid #ffffff; box-shadow: var(--arb-shadow); }
-        .arb-splash-crest { width: 54px; height: 54px; margin: 0 auto 10px auto; border-radius: 12px; background: linear-gradient(180deg,#323234,#1c1c1e); color: #fff; font-size: 24px; display: flex; align-items: center; justify-content: center; }
-        .arb-splash-name { font-size: 20px; font-weight: 800; color: #1c1c1e; }
-        .arb-splash-sub { font-size: 12px; color: #6e6e73; margin-top: 3px; }
+        .arb-toast { position: fixed; top: calc(66px + env(safe-area-inset-top)); left: 50%; transform: translateX(-50%); background: #1e293b; color: #ffffff; border-radius: 999px; padding: 9px 18px; font-size: 12.5px; font-weight: 600; z-index: 99998; max-width: 90%; text-align: center; }
+        .arb-splash { position: fixed; inset: 0; background: #ffffff; z-index: 99999; display: flex; align-items: center; justify-content: center; transition: opacity 0.22s; }
+        .arb-splash-box { text-align: center; padding: 28px 36px; border-radius: 22px; background: #f2f6ff; }
+        .arb-splash-name { font-size: 21px; font-weight: 700; color: #1e293b; }
+        .arb-splash-sub { font-size: 12.5px; color: #64748b; margin-top: 4px; }
 
-        .arb-modal-overlay { position: fixed; inset: 0; background: rgba(15, 23, 42, 0.42); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); z-index: 99995; display: flex; align-items: flex-end; justify-content: center; padding: 0; }
-        .arb-modal-card { width: 100%; max-width: 460px; background: rgba(255,255,255,0.98); border-radius: 14px 14px 0 0; padding: 16px 14px calc(18px + env(safe-area-inset-bottom)) 14px; box-shadow: 0 -10px 34px rgba(15,23,42,0.16); }
-        .arb-modal-head { padding: 8px 10px; border-radius: 8px; font-size: 14px; font-weight: 700; margin-bottom: 10px; }
+        .arb-modal-overlay { position: fixed; inset: 0; background: rgba(15, 23, 42, 0.32); backdrop-filter: blur(5px); -webkit-backdrop-filter: blur(5px); z-index: 99995; display: flex; align-items: flex-end; justify-content: center; }
+        .arb-modal-card { width: 100%; max-width: 460px; background: #ffffff; border-radius: 22px 22px 0 0; padding: 18px 16px calc(20px + env(safe-area-inset-bottom)) 16px; }
+        .arb-modal-head { padding: 9px 12px; border-radius: 12px; font-size: 14px; font-weight: 700; margin-bottom: 10px; }
 
-        .arb-zoom-img {
-          position: fixed !important; inset: 0 !important; width: 100vw !important; height: 100vh !important;
-          max-width: none !important; max-height: none !important; object-fit: contain !important;
-          background: rgba(15, 23, 42, 0.94) !important; z-index: 99999 !important; margin: 0 !important; border: none !important; border-radius: 0 !important;
-        }
-        .arb-footer { text-align: center; font-size: 11px; color: #8e8e93; padding: 14px 8px; font-weight: 600; }
+        .arb-zoom-img { position: fixed !important; inset: 0 !important; width: 100vw !important; height: 100vh !important; max-width: none !important; max-height: none !important; object-fit: contain !important; background: rgba(15, 23, 42, 0.94) !important; z-index: 99999 !important; margin: 0 !important; border: none !important; border-radius: 0 !important; }
+        .arb-footer { text-align: center; font-size: 11.5px; color: #94a3b8; padding: 16px 8px; font-weight: 500; }
       `;
       document.head.appendChild(st);
     }
@@ -805,10 +455,8 @@ const ArabiyoonCore = {
     const host = document.getElementById("arbPinnedHost");
     if (host) {
       const d = this._pinnedAnnouncementData;
-      if (d && d.active && d.text) {
-        host.classList.remove("hidden");
-        host.innerHTML = `<div class="arb-pinned-banner"><i class="fa-solid fa-bullhorn" style="margin-left:6px;"></i> ${this.escapeHtml(d.text)}</div>`;
-      } else { host.classList.add("hidden"); host.innerHTML = ""; }
+      if (d && d.active && d.text) { host.classList.remove("hidden"); host.innerHTML = `<div class="arb-pinned-banner">${this.escapeHtml(d.text)}</div>`; }
+      else { host.classList.add("hidden"); host.innerHTML = ""; }
     }
   },
 
@@ -816,135 +464,84 @@ const ArabiyoonCore = {
     const target = document.getElementById("arb-header");
     if (!target) return;
     if (pageType === "auth") {
-      target.innerHTML = `
-        <div style="text-align:center; padding:18px 10px 8px 10px;">
-          <div class="ios-brand-mark" style="width:52px; height:52px; font-size:22px; border-radius:12px; margin:0 auto 10px auto;"><i class="fa-solid fa-feather-pointed"></i></div>
-          <div style="font-size:22px; font-weight:800; color:#1c1c1e;">العربيون</div>
-          <div style="font-size:12.5px; color:#6e6e73; margin-top:3px;">تطبيق التواصل الاجتماعي الراقي</div>
-        </div>
-      `;
+      target.innerHTML = `<div style="text-align:center; padding:22px 10px 8px 10px;"><div style="font-size:24px; font-weight:700; color:#1e293b;">العربيون</div><div style="font-size:13px; color:#64748b; margin-top:4px;">مجتمع التواصل الاجتماعي الحديث</div></div>`;
       return;
     }
-
-    const u = this.userProfile || {};
-    const uName = this.escapeHtml(u.name || "عضو");
-    const uRank = this.escapeHtml(this.isAdmin() ? (u.rank || "المؤسس") : (u.rank || "عضو"));
-    const uAv = u.avatar || DEFAULT_AVATAR;
-
+    const u = this.userProfile || {}, uName = this.escapeHtml(u.name || "عضو"), uRank = this.escapeHtml(this.isAdmin() ? (u.rank || "المؤسس") : (u.rank || "عضو")), uAv = u.avatar || DEFAULT_AVATAR;
     target.innerHTML = `
-      <header class="ios-navbar">
-        <div class="ios-navbar-inner">
-          <a href="index.html" class="ios-brand">
-            <span class="ios-brand-mark"><i class="fa-solid fa-feather-pointed"></i></span>
-            <span>العربيون</span>
-          </a>
-
-          <div class="ios-nav-actions">
-            <a href="user-friends.html?tab=requests" class="arb-icon-btn" title="طلبات الصداقة">
-              <i class="fa-solid fa-user-plus"></i>
-              <span id="arbFriendBadge" class="arb-badge green hidden">0</span>
-            </a>
-            <a href="messages.html" class="arb-icon-btn" title="الرسائل الخاصة">
-              <i class="fa-regular fa-paper-plane"></i>
-              <span id="arbMsgBadge" class="arb-badge hidden">0</span>
-            </a>
-            <a href="notifications.html" class="arb-icon-btn" title="الإشعارات">
-              <i class="fa-regular fa-bell"></i>
-              <span id="arbNotifBadge" class="arb-badge hidden">0</span>
-            </a>
-            <button type="button" id="arbMenuBtn" class="arb-icon-btn gold-solid" title="القائمة"><i class="fa-solid fa-bars"></i></button>
+      <header class="silky-navbar">
+        <div class="silky-navbar-inner">
+          <a href="index.html" class="silky-page-title">العربيون</a>
+          <div class="silky-nav-group">
+            <a href="members.html" class="arb-icon-btn" title="البحث والأعضاء">${this.SVG.search}</a>
+            <a href="messages.html" class="arb-icon-btn" title="الرسائل الخاصة">${this.SVG.mail}<span id="arbMsgBadge" class="arb-badge hidden">0</span></a>
+            <a href="notifications.html" class="arb-icon-btn" title="الإشعارات">${this.SVG.bell}<span id="arbNotifBadge" class="arb-badge hidden">0</span></a>
+            <button type="button" id="arbMenuBtn" class="arb-icon-btn" title="القائمة">${this.SVG.sliders}</button>
           </div>
         </div>
       </header>
-
       <div id="arbPinnedHost" class="hidden"></div>
-
       <div class="arb-drawer-ov" id="arbDrawerOv">
         <div class="arb-drawer">
-          <div class="arb-row-between" style="padding-bottom:12px; border-bottom:1px solid var(--arb-border); margin-bottom:10px;">
+          <div class="arb-row-between" style="padding-bottom:14px; margin-bottom:10px;">
             <a href="profile.html" class="arb-flex" style="text-decoration:none; min-width:0;">
-              <img src="${uAv}" style="width:42px; height:42px; border-radius:10px; object-fit:cover; border:1.5px solid #1c1c1e;">
-              <div style="min-width:0;">
-                <div style="font-size:14px; font-weight:700; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${uName}</div>
-                <div style="font-size:11px; color:#6e6e73; font-weight:600;">${uRank} • Lv.${this.getLevelInfo(u.points).level}</div>
-              </div>
+              <img src="${uAv}" style="width:44px; height:44px; border-radius:50%; object-fit:cover;">
+              <div style="min-width:0;"><div style="font-size:14.5px; font-weight:700; color:#1e293b; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${uName}</div><div style="font-size:11.5px; color:#64748b;">${uRank} • Lv.${this.getLevelInfo(u.points).level}</div></div>
             </a>
             <button type="button" id="arbDrawerClose" class="arb-icon-btn"><i class="fa-solid fa-xmark"></i></button>
           </div>
-
           ${this.isAdmin() ? `<a href="admin.html" class="arb-drawer-link active"><i class="fa-solid fa-shield-halved"></i> لوحة الإدارة والتحكم</a>` : ""}
           <a href="vip.html" class="arb-drawer-link vip-special"><i class="fa-solid fa-crown"></i> عضويات VIP الملكية</a>
           <a href="index.html" class="arb-drawer-link ${this.activePage==='home'?'active':''}"><i class="fa-solid fa-house"></i> الرئيسية</a>
           <a href="profile.html" class="arb-drawer-link ${this.activePage==='profile'?'active':''}"><i class="fa-solid fa-user"></i> الملف الشخصي</a>
-          <a href="edit-profile.html" class="arb-drawer-link"><i class="fa-solid fa-user-pen"></i> تعديل الملف والتخصيص</a>
-          <a href="leaderboard.html" class="arb-drawer-link ${this.activePage==='leaderboard'?'active':''}"><i class="fa-solid fa-trophy"></i> لوحة الشرف والمتصدرون</a>
+          <a href="edit-profile.html" class="arb-drawer-link"><i class="fa-solid fa-user-pen"></i> تعديل الملف</a>
+          <a href="leaderboard.html" class="arb-drawer-link ${this.activePage==='leaderboard'?'active':''}"><i class="fa-solid fa-trophy"></i> المتصدرون</a>
           <a href="online.html" class="arb-drawer-link ${this.activePage==='online'?'active':''}"><i class="fa-solid fa-signal"></i> المتواجدون الآن</a>
           <a href="members.html" class="arb-drawer-link ${this.activePage==='members'?'active':''}"><i class="fa-solid fa-users"></i> دليل الأعضاء</a>
           <a href="chat.html" class="arb-drawer-link ${this.activePage==='chat'?'active':''}"><i class="fa-solid fa-comments"></i> الدردشة العامة</a>
           <a href="messages.html" class="arb-drawer-link ${this.activePage==='messages'?'active':''}"><i class="fa-solid fa-envelope"></i> الرسائل الخاصة</a>
           <a href="forum.html" class="arb-drawer-link ${this.activePage==='forums'?'active':''}"><i class="fa-solid fa-scroll"></i> المنتديات</a>
-          <a href="user-friends.html" class="arb-drawer-link ${this.activePage==='friends'?'active':''}"><i class="fa-solid fa-user-group"></i> الأصدقاء والطلبات</a>
+          <a href="user-friends.html" class="arb-drawer-link ${this.activePage==='friends'?'active':''}"><i class="fa-solid fa-user-group"></i> الأصدقاء والطلبات <span id="arbFriendBadge" class="arb-badge green hidden" style="position:static; margin-right:auto;">0</span></a>
           <a href="upload-photo.html" class="arb-drawer-link ${this.activePage==='photos'?'active':''}"><i class="fa-solid fa-images"></i> معرض الصور</a>
           <a href="user-photos.html" class="arb-drawer-link"><i class="fa-solid fa-photo-film"></i> ألبوم صوري</a>
-          <a href="photos.html" class="arb-drawer-link"><i class="fa-solid fa-cloud-arrow-up"></i> رفع صورة جديدة</a>
+          <a href="photos.html" class="arb-drawer-link"><i class="fa-solid fa-cloud-arrow-up"></i> رفع صورة</a>
           <button type="button" id="arbInstallBtn" class="arb-drawer-link ${this.deferredInstallPrompt?'':'hidden'}" onclick="ArabiyoonCore.triggerPwaInstall()"><i class="fa-solid fa-mobile-screen-button"></i> تثبيت التطبيق</button>
           <button type="button" class="arb-drawer-link" style="color:var(--arb-crimson); margin-top:12px;" id="arbLogoutBtn"><i class="fa-solid fa-right-from-bracket" style="color:var(--arb-crimson);"></i> تسجيل الخروج</button>
         </div>
       </div>
     `;
-
     const ov = document.getElementById("arbDrawerOv");
     document.getElementById("arbMenuBtn").onclick = () => ov.classList.add("open");
     document.getElementById("arbDrawerClose").onclick = () => ov.classList.remove("open");
     ov.onclick = (e) => { if (e.target === ov) ov.classList.remove("open"); };
     document.getElementById("arbLogoutBtn").onclick = () => { if (confirm("هل تريد تسجيل الخروج؟")) this.logout(); };
-
     this.updateHeaderBadgesUI();
-    if (this.currentUser && !this._listenersStarted) {
-      this._listenersStarted = true;
-      this.startCoreBadgesListeners();
-    }
+    if (this.currentUser && !this._listenersStarted) { this._listenersStarted = true; this.startCoreBadgesListeners(); }
   },
 
-  renderFooter: function () {
-    const f = document.getElementById("arb-footer");
-    if (f) f.innerHTML = `<div class="arb-footer">العربيون © 2026</div>`;
-  },
-
+  renderFooter: function () { const f = document.getElementById("arb-footer"); if (f) f.innerHTML = `<div class="arb-footer">العربيون © 2026</div>`; },
   renderBottomDock: function () {
     const old = document.getElementById("arbBottomDock"); if (old) old.remove();
-    const dock = document.createElement("nav");
-    dock.id = "arbBottomDock";
-    dock.className = "ios-tabbar";
+    const dock = document.createElement("nav"); dock.id = "arbBottomDock"; dock.className = "silky-tabbar";
     const tabs = [
-      { key: "home",    label: "الرئيسية", icon: "fa-house",      url: "index.html" },
-      { key: "chat",    label: "الدردشة",  icon: "fa-comments",   url: "chat.html" },
-      { key: "forums",  label: "المنتدى",  icon: "fa-scroll",     url: "forum.html" },
-      { key: "vip",     label: "VIP",      icon: "fa-crown",      url: "vip.html" },
-      { key: "profile", label: "حسابي",    icon: "fa-user",       url: "profile.html" }
+      { key: "home", label: "الرئيسية", icon: "fa-house", url: "index.html" },
+      { key: "chat", label: "الدردشة", icon: "fa-comments", url: "chat.html" },
+      { key: "forums", label: "المنتدى", icon: "fa-scroll", url: "forum.html" },
+      { key: "vip", label: "VIP", icon: "fa-crown", url: "vip.html" },
+      { key: "profile", label: "حسابي", icon: "fa-user", url: "profile.html" }
     ];
-    dock.innerHTML = `<div class="ios-tabbar-inner">${tabs.map((t) => `<a href="${t.url}" class="ios-tab-item ${this.activePage===t.key?'active':''}"><i class="fa-solid ${t.icon}"></i><span>${t.label}</span></a>`).join("")}</div>`;
+    dock.innerHTML = `<div class="silky-tabbar-inner">${tabs.map((t) => `<a href="${t.url}" class="silky-tab-item ${this.activePage===t.key?'active':''}"><i class="fa-solid ${t.icon}"></i><span>${t.label}</span></a>`).join("")}</div>`;
     document.body.appendChild(dock);
   },
 
   startCoreBadgesListeners: function () {
     const myUid = this.currentUser.uid;
     onValue(ref(db, "siteSettings/announcement"), (s) => { this._pinnedAnnouncementData = s.exists() ? s.val() : null; this.updateHeaderBadgesUI(); });
-    onValue(ref(db, "friends/" + myUid), (s) => {
-      let c = 0; if (s.exists()) s.forEach((ch) => { const v = ch.val(); if (v && v.status === "pending_received") c++; });
-      this._pendingFriendReqCount = c; this.updateHeaderBadgesUI();
-    });
-    onValue(ref(db, "notifications/" + myUid), (s) => {
-      let c = 0; if (s.exists()) s.forEach((ch) => { const v = ch.val(); if (v && !v.read) c++; });
-      this._unreadNotifCount = c; this.updateHeaderBadgesUI();
-    });
+    onValue(ref(db, "friends/" + myUid), (s) => { let c = 0; if (s.exists()) s.forEach((ch) => { const v = ch.val(); if (v && v.status === "pending_received") c++; }); this._pendingFriendReqCount = c; this.updateHeaderBadgesUI(); });
+    onValue(ref(db, "notifications/" + myUid), (s) => { let c = 0; if (s.exists()) s.forEach((ch) => { const v = ch.val(); if (v && !v.read) c++; }); this._unreadNotifCount = c; this.updateHeaderBadgesUI(); });
     onValue(ref(db, "privateMessages"), (s) => {
       let c = 0;
-      if (s.exists()) s.forEach((r) => {
-        if ((r.key || "").split("_").includes(myUid)) {
-          r.forEach((m) => { const v = m.val(); if (v && v.senderUid !== myUid && !v.read) c++; });
-        }
-      });
+      if (s.exists()) s.forEach((r) => { if ((r.key || "").split("_").includes(myUid)) r.forEach((m) => { const v = m.val(); if (v && v.senderUid !== myUid && !v.read) c++; }); });
       this._unreadMsgCount = c; this.updateHeaderBadgesUI();
     });
   },
@@ -953,56 +550,28 @@ const ArabiyoonCore = {
     this.isRegistering = true;
     try {
       const cred = await createUserWithEmailAndPassword(auth, email, password);
-      let av = DEFAULT_AVATAR;
-      if (avatarFile) av = await this.uploadImage(avatarFile);
-      const profileData = {
-        uid: cred.user.uid, name, email, gender: gender || "ذكر", avatar: av, coverUrl: "",
-        bio: "مرحباً بكم في ملفي الشخصي على منصة العربيون", city: "العراق",
-        rank: cred.user.uid === ADMIN_UID ? "المؤسس" : "عضو جديد",
-        points: 0, banned: false, createdAt: Date.now()
-      };
-      await set(ref(db, "users/" + cred.user.uid), profileData);
+      let av = DEFAULT_AVATAR; if (avatarFile) av = await this.uploadImage(avatarFile);
+      await set(ref(db, "users/" + cred.user.uid), { uid: cred.user.uid, name, email, gender: gender || "ذكر", avatar: av, coverUrl: "", bio: "مرحباً بكم في ملفي الشخصي على منصة العربيون", city: "العراق", rank: cred.user.uid === ADMIN_UID ? "المؤسس" : "عضو جديد", points: 0, banned: false, createdAt: Date.now() });
       await this.sendWelcomeMessageFromAdmin(cred.user.uid, name);
-      this.isRegistering = false;
-      window.location.replace("index.html");
+      this.isRegistering = false; window.location.replace("index.html");
     } catch (e) { this.isRegistering = false; throw e; }
   },
-
-  login: async function (email, password) {
-    await signInWithEmailAndPassword(auth, email, password);
-    window.location.replace("index.html");
-  },
-
+  login: async function (email, password) { await signInWithEmailAndPassword(auth, email, password); window.location.replace("index.html"); },
   loginWithGoogle: async function () {
     this.isRegistering = true;
     try {
-      const prov = new GoogleAuthProvider();
-      prov.setCustomParameters({ prompt: "select_account" });
-      const cred = await signInWithPopup(auth, prov);
-      const u = cred.user;
-      const uRef = ref(db, "users/" + u.uid);
-      const snap = await get(uRef);
+      const prov = new GoogleAuthProvider(); prov.setCustomParameters({ prompt: "select_account" });
+      const cred = await signInWithPopup(auth, prov); const u = cred.user;
+      const uRef = ref(db, "users/" + u.uid); const snap = await get(uRef);
       if (!snap.exists()) {
         const newName = u.displayName || u.email.split("@")[0];
-        await set(uRef, {
-          uid: u.uid, name: newName, email: u.email, gender: "ذكر",
-          avatar: u.photoURL || DEFAULT_AVATAR, coverUrl: "",
-          bio: "مرحباً بكم في ملفي الشخصي على منصة العربيون", city: "العراق",
-          rank: u.uid === ADMIN_UID ? "المؤسس" : "عضو جديد",
-          points: 0, banned: false, createdAt: Date.now()
-        });
+        await set(uRef, { uid: u.uid, name: newName, email: u.email, gender: "ذكر", avatar: u.photoURL || DEFAULT_AVATAR, coverUrl: "", bio: "مرحباً بكم في ملفي الشخصي على منصة العربيون", city: "العراق", rank: u.uid === ADMIN_UID ? "المؤسس" : "عضو جديد", points: 0, banned: false, createdAt: Date.now() });
         await this.sendWelcomeMessageFromAdmin(u.uid, newName);
       }
-      this.isRegistering = false;
-      window.location.replace("index.html");
+      this.isRegistering = false; window.location.replace("index.html");
     } catch (e) { this.isRegistering = false; throw e; }
   },
-
-  logout: async function () {
-    if (this.currentUser) await remove(ref(db, "online/" + this.currentUser.uid));
-    await signOut(auth);
-    window.location.replace("sign-in.html");
-  },
+  logout: async function () { if (this.currentUser) await remove(ref(db, "online/" + this.currentUser.uid)); await signOut(auth); window.location.replace("sign-in.html"); },
 
   init: function (options) {
     const pageType = (options && options.pageType) || "app";
@@ -1010,8 +579,7 @@ const ArabiyoonCore = {
     this.onReadyCallback = (options && options.onReady) || null;
     this.injectStyles();
     if (pageType === "app") this.showSplash();
-    this.renderHeader(pageType);
-    this.renderFooter();
+    this.renderHeader(pageType); this.renderFooter();
     if (pageType === "app") this.renderBottomDock();
 
     onAuthStateChanged(auth, async (user) => {
@@ -1022,33 +590,17 @@ const ArabiyoonCore = {
         const snap = await get(ref(db, "users/" + user.uid));
         if (snap.exists()) {
           this.userProfile = snap.val();
-          if (user.uid === ADMIN_UID && !this.userProfile.rank) {
-            this.userProfile.rank = "المؤسس";
-            await update(ref(db, "users/" + user.uid), { rank: "المؤسس" });
-          }
+          if (user.uid === ADMIN_UID && !this.userProfile.rank) { this.userProfile.rank = "المؤسس"; await update(ref(db, "users/" + user.uid), { rank: "المؤسس" }); }
         } else {
           const newName = user.displayName || (user.email ? user.email.split("@")[0] : "عضو");
-          this.userProfile = {
-            uid: user.uid, name: newName, email: user.email || "", gender: "ذكر",
-            avatar: user.photoURL || DEFAULT_AVATAR, coverUrl: "",
-            bio: "مرحباً بكم في منصة العربيون", city: "العراق",
-            rank: user.uid === ADMIN_UID ? "المؤسس" : "عضو جديد",
-            points: 0, banned: false, createdAt: Date.now()
-          };
+          this.userProfile = { uid: user.uid, name: newName, email: user.email || "", gender: "ذكر", avatar: user.photoURL || DEFAULT_AVATAR, coverUrl: "", bio: "مرحباً بكم في منصة العربيون", city: "العراق", rank: user.uid === ADMIN_UID ? "المؤسس" : "عضو جديد", points: 0, banned: false, createdAt: Date.now() };
           await set(ref(db, "users/" + user.uid), this.userProfile);
           await this.sendWelcomeMessageFromAdmin(user.uid, newName);
         }
-
-        if (this.userProfile.banned && user.uid !== ADMIN_UID) {
-          alert("تم حظر هذا الحساب من قبل إدارة العربيون.");
-          await this.logout();
-          return;
-        }
-
+        if (this.userProfile.banned && user.uid !== ADMIN_UID) { alert("تم حظر هذا الحساب."); await this.logout(); return; }
         const onRef = ref(db, "online/" + user.uid);
         await set(onRef, { uid: user.uid, name: this.userProfile.name, avatar: this.userProfile.avatar, rank: this.userProfile.rank || "عضو", lastSeen: Date.now() });
         onDisconnect(onRef).remove();
-
         onValue(ref(db, "users/" + user.uid), async (ls) => {
           if (!ls.exists() && user.uid !== ADMIN_UID) { alert("تم حذف الحساب."); await this.logout(); return; }
           if (ls.exists()) {
@@ -1059,14 +611,9 @@ const ArabiyoonCore = {
             if (changed) this.renderHeader("app");
           }
         });
-
-        this.renderHeader("app");
-        this.renderBottomDock();
-        this.hideSplash();
+        this.renderHeader("app"); this.renderBottomDock(); this.hideSplash();
         if (this.onReadyCallback) this.onReadyCallback(this.userProfile);
-      } else {
-        if (pageType === "app") window.location.replace("sign-in.html");
-      }
+      } else { if (pageType === "app") window.location.replace("sign-in.html"); }
     });
   }
 };
