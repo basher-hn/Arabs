@@ -1,5 +1,5 @@
 /* sw.js - مشغل تطبيق العربيون (PWA Service Worker) */
-const CACHE_NAME = "arabiyoon-v1";
+const CACHE_NAME = "arabiyoon-ios-v3";
 const CORE_ASSETS = [
   "./",
   "./index.html",

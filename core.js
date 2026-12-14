@@ -197,9 +197,9 @@ const ArabiyoonCore = {
       if (t.canCustomNameColor && v.customNameColor && /^#[0-9A-Fa-f]{6}$/.test(v.customNameColor)) {
         return `color:${v.customNameColor} !important; font-weight:900;`;
       }
-      if (v.tier === "diamond") return "color:#38bdf8 !important; text-shadow:0 0 10px rgba(56,189,248,0.45); font-weight:900;";
-      if (v.tier === "gold")    return "color:#f5d061 !important; text-shadow:0 0 8px rgba(245,208,97,0.38); font-weight:900;";
-      if (v.tier === "silver")  return "color:#cbd5e1 !important; font-weight:900;";
+      if (v.tier === "diamond") return "color:#0284c7 !important; font-weight:800;";
+      if (v.tier === "gold")    return "color:#b45309 !important; font-weight:800;";
+      if (v.tier === "silver")  return "color:#475569 !important; font-weight:800;";
       if (v.tier === "bronze")  return "color:#f59e0b !important; font-weight:900;";
     }
     const pts = Number(u && u.points) || 0;
@@ -510,309 +510,289 @@ const ArabiyoonCore = {
     }
     if (!document.getElementById("arb-font")) {
       const gf = document.createElement("link"); gf.id = "arb-font"; gf.rel = "stylesheet";
-      gf.href = "https://fonts.googleapis.com/css2?family=Cairo:wght@500;600;700;800;900&display=swap";
+      gf.href = "https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap";
       document.head.appendChild(gf);
     }
     if (!document.getElementById("arb-core-css")) {
       const st = document.createElement("style");
       st.id = "arb-core-css";
       st.textContent = `
-        :root, [data-theme="dark"] {
-          --arb-bg: radial-gradient(circle at 20% 0%, #162033 0%, #090d16 65%, #05080f 100%);
-          --arb-surface: rgba(17, 24, 39, 0.88);
-          --arb-surface-2: rgba(24, 33, 52, 0.92);
-          --arb-surface-soft: rgba(30, 41, 59, 0.62);
-          --arb-border: rgba(212, 175, 55, 0.22);
-          --arb-border-subtle: rgba(148, 163, 184, 0.16);
-          --arb-text: #f8fafc;
-          --arb-text-muted: #94a3b8;
-          --arb-gold: #f5d061;
-          --arb-gold-deep: #c9971c;
+        :root {
+          --arb-bg: linear-gradient(165deg, #f9fafc 0%, #f1f3f7 52%, #e9edf3 100%);
+          --arb-surface: rgba(255, 255, 255, 0.84);
+          --arb-surface-2: rgba(255, 255, 255, 0.96);
+          --arb-surface-soft: rgba(241, 244, 249, 0.85);
+          --arb-border: rgba(28, 28, 30, 0.08);
+          --arb-border-subtle: rgba(28, 28, 30, 0.06);
+          --arb-text: #1c1c1e;
+          --arb-text-muted: #6e6e73;
+          --arb-gold: #1c1c1e;
+          --arb-gold-deep: #2c2c2e;
+          --arb-accent: #1c1c1e;
           --arb-emerald: #10b981;
-          --arb-crimson: #fb7185;
-          --arb-shadow: 0 14px 36px rgba(0, 0, 0, 0.45);
-          --arb-input-bg: rgba(10, 15, 28, 0.85);
-          --arb-dock-bg: rgba(12, 18, 32, 0.92);
-        }
-
-        [data-theme="light"] {
-          --arb-bg: linear-gradient(150deg, #faf8f4 0%, #f3efe6 55%, #eae4d6 100%);
-          --arb-surface: rgba(255, 255, 255, 0.94);
-          --arb-surface-2: rgba(252, 250, 245, 0.96);
-          --arb-surface-soft: rgba(241, 236, 224, 0.72);
-          --arb-border: rgba(184, 134, 11, 0.26);
-          --arb-border-subtle: rgba(15, 23, 42, 0.1);
-          --arb-text: #111827;
-          --arb-text-muted: #64748b;
-          --arb-gold: #b8860b;
-          --arb-gold-deep: #926606;
-          --arb-emerald: #059669;
           --arb-crimson: #e11d48;
-          --arb-shadow: 0 12px 30px rgba(15, 23, 42, 0.08);
-          --arb-input-bg: #ffffff;
-          --arb-dock-bg: rgba(255, 253, 248, 0.95);
+          --arb-shadow: 0 8px 24px rgba(15, 23, 42, 0.055), 0 1px 2px rgba(15, 23, 42, 0.04), inset 0 1px 0 rgba(255, 255, 255, 0.96);
+          --arb-input-bg: rgba(255, 255, 255, 0.92);
+          --arb-dock-bg: rgba(250, 251, 253, 0.86);
         }
 
         * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
         html, body { max-width: 100%; overflow-x: hidden; }
         body {
           margin: 0;
-          padding: calc(6px + env(safe-area-inset-top)) 8px calc(90px + env(safe-area-inset-bottom)) 8px;
-          font-family: 'Cairo', 'Segoe UI', Tahoma, sans-serif !important;
+          padding: calc(58px + env(safe-area-inset-top)) 0 calc(78px + env(safe-area-inset-bottom)) 0;
+          font-family: -apple-system, BlinkMacSystemFont, "SF Pro Arabic", "SF Pro Display", "SF Pro Text", "IBM Plex Sans Arabic", "Helvetica Neue", sans-serif !important;
           background: var(--arb-bg);
           background-attachment: fixed;
           color: var(--arb-text);
           text-align: right;
           -webkit-font-smoothing: antialiased;
         }
-        body, input, textarea, button, select { font-family: 'Cairo', 'Segoe UI', Tahoma, sans-serif !important; }
+        body, input, textarea, button, select {
+          font-family: -apple-system, BlinkMacSystemFont, "SF Pro Arabic", "SF Pro Display", "IBM Plex Sans Arabic", sans-serif !important;
+        }
         input, textarea, select { -webkit-appearance: none; font-size: 15px; }
         a { color: inherit; }
 
-        .arb-shell { width: 100%; max-width: 530px; margin: 0 auto; }
+        .arb-shell { width: 100%; max-width: 460px; margin: 0 auto; padding: 0 10px; }
         .hidden { display: none !important; }
         .arb-row-between { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
         .arb-flex { display: flex; align-items: center; gap: 8px; }
 
-        /* ===== البطاقة الفاخرة الأساسية ===== */
+        /* ===== شريط علوي نحيف بستايل تطبيق آيفون (سطر واحد فقط) ===== */
+        .ios-navbar {
+          position: fixed;
+          top: 0; left: 0; right: 0;
+          height: calc(52px + env(safe-area-inset-top));
+          padding: env(safe-area-inset-top) 12px 0 12px;
+          background: rgba(248, 250, 252, 0.82);
+          backdrop-filter: blur(22px);
+          -webkit-backdrop-filter: blur(22px);
+          border-bottom: 1px solid rgba(28, 28, 30, 0.07);
+          z-index: 950;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+        }
+        .ios-navbar-inner {
+          width: 100%; max-width: 460px;
+          display: flex; align-items: center; justify-content: space-between; gap: 8px;
+        }
+        .ios-brand {
+          display: inline-flex; align-items: center; gap: 7px; text-decoration: none;
+          font-size: 19px; font-weight: 800; color: #1c1c1e; letter-spacing: -0.3px;
+        }
+        .ios-brand-mark {
+          width: 28px; height: 28px; border-radius: 7px;
+          background: linear-gradient(180deg, #3a3a3c 0%, #1c1c1e 100%);
+          color: #ffffff; font-size: 13px;
+          display: inline-flex; align-items: center; justify-content: center;
+          box-shadow: 0 4px 10px rgba(28, 28, 30, 0.18), inset 0 1px 0 rgba(255,255,255,0.25);
+        }
+        .ios-nav-actions { display: flex; align-items: center; gap: 6px; }
+
+        /* ===== البطاقة الزجاجية الثلجية Soft 3D (استدارة خفيفة 10px) ===== */
         .arb-card {
           background: var(--arb-surface);
-          backdrop-filter: blur(18px);
-          -webkit-backdrop-filter: blur(18px);
-          border: 1px solid var(--arb-border);
-          border-radius: 18px;
-          padding: 14px;
+          backdrop-filter: blur(20px);
+          -webkit-backdrop-filter: blur(20px);
+          border: 1px solid rgba(255, 255, 255, 0.92);
+          border-radius: 10px;
+          padding: 12px;
           margin: 10px 0;
           box-shadow: var(--arb-shadow);
         }
 
         .arb-section-head {
           display: flex; align-items: center; justify-content: space-between;
-          padding-bottom: 10px; margin-bottom: 10px;
-          border-bottom: 1px solid var(--arb-border);
-          font-size: 14.5px; font-weight: 900; color: var(--arb-gold);
+          padding-bottom: 9px; margin-bottom: 10px;
+          border-bottom: 1px solid var(--arb-border-subtle);
+          font-size: 14px; font-weight: 700; color: #1c1c1e;
         }
 
-        /* ===== الهيدر الملكي ===== */
-        .arb-header {
-          background: var(--arb-surface);
-          backdrop-filter: blur(20px);
-          -webkit-backdrop-filter: blur(20px);
-          border: 1px solid var(--arb-border);
-          border-radius: 20px;
-          padding: 12px;
-          margin: 4px 0 10px 0;
-          box-shadow: var(--arb-shadow);
-        }
-
-        .arb-brand { display: flex; align-items: center; gap: 10px; text-decoration: none; }
-        .arb-crest {
-          width: 42px; height: 42px; border-radius: 13px; flex-shrink: 0;
-          background: linear-gradient(135deg, #f5d061 0%, #b8860b 100%);
-          color: #090d16; font-size: 19px;
-          display: flex; align-items: center; justify-content: center;
-          box-shadow: 0 6px 18px rgba(212, 175, 55, 0.35);
-        }
-        .arb-brand-title { font-size: 18px; font-weight: 900; color: var(--arb-gold); line-height: 1.15; }
-        .arb-brand-sub { font-size: 10.5px; font-weight: 700; color: var(--arb-text-muted); display: flex; align-items: center; gap: 5px; }
-        .arb-dot-live { width: 7px; height: 7px; border-radius: 50%; background: #10b981; box-shadow: 0 0 8px #10b981; display: inline-block; }
-
-        .arb-dock-icons { display: flex; align-items: center; gap: 5px; }
         .arb-icon-btn {
-          position: relative; width: 36px; height: 36px; border-radius: 11px;
+          position: relative; width: 34px; height: 34px; border-radius: 8px;
           display: inline-flex; align-items: center; justify-content: center;
-          background: var(--arb-surface-soft); color: var(--arb-gold);
-          border: 1px solid var(--arb-border); font-size: 14px; text-decoration: none; cursor: pointer;
-          transition: transform 0.15s ease;
+          background: rgba(255, 255, 255, 0.88); color: #1c1c1e;
+          border: 1px solid rgba(28, 28, 30, 0.08);
+          box-shadow: 0 2px 6px rgba(15, 23, 42, 0.05), inset 0 1px 0 #ffffff;
+          font-size: 14px; text-decoration: none; cursor: pointer;
+          transition: transform 0.14s ease;
         }
-        .arb-icon-btn:active { transform: scale(0.92); }
-        .arb-icon-btn.gold-solid { background: linear-gradient(135deg, #f5d061 0%, #c9971c 100%); color: #090d16; border: none; }
+        .arb-icon-btn:active { transform: scale(0.93); }
+        .arb-icon-btn.gold-solid {
+          background: linear-gradient(180deg, #323234 0%, #1c1c1e 100%);
+          color: #ffffff; border: none;
+          box-shadow: 0 4px 10px rgba(28, 28, 30, 0.2), inset 0 1px 0 rgba(255,255,255,0.22);
+        }
 
         .arb-badge {
-          position: absolute; top: -5px; left: -5px; min-width: 17px; height: 17px; padding: 0 4px;
-          border-radius: 999px; background: #e11d48; color: #fff; font-size: 9.5px; font-weight: 900;
-          display: flex; align-items: center; justify-content: center; border: 1.5px solid #090d16;
+          position: absolute; top: -4px; left: -4px; min-width: 16px; height: 16px; padding: 0 4px;
+          border-radius: 999px; background: #e11d48; color: #fff; font-size: 9.5px; font-weight: 700;
+          display: flex; align-items: center; justify-content: center; border: 1.5px solid #ffffff;
         }
         .arb-badge.green { background: #10b981; }
 
-        .arb-user-bar {
-          margin-top: 10px; padding: 9px 10px; border-radius: 14px;
-          background: var(--arb-surface-soft); border: 1px solid var(--arb-border-subtle);
-          display: flex; align-items: center; justify-content: space-between; gap: 8px;
-        }
-        .arb-user-bar-link { display: flex; align-items: center; gap: 10px; text-decoration: none; min-width: 0; flex: 1; }
         .arb-av-frame {
-          position: relative; width: 44px; height: 44px; padding: 2px; border-radius: 13px; flex-shrink: 0;
-          background: linear-gradient(135deg, #f5d061, #10b981);
+          position: relative; width: 42px; height: 42px; padding: 2px; border-radius: 10px; flex-shrink: 0;
+          background: linear-gradient(145deg, #ffffff, #d1d5db);
+          box-shadow: 0 3px 8px rgba(15, 23, 42, 0.08);
         }
-        .arb-av-frame img { width: 100%; height: 100%; border-radius: 11px; object-fit: cover; display: block; background: #1e293b; }
+        .arb-av-frame img { width: 100%; height: 100%; border-radius: 8px; object-fit: cover; display: block; background: #e5e7eb; }
 
-        .arb-nav-strip {
-          margin-top: 10px; display: flex; align-items: center; gap: 6px;
-          overflow-x: auto; -webkit-overflow-scrolling: touch; padding: 3px 1px; scrollbar-width: none;
-        }
-        .arb-nav-strip::-webkit-scrollbar { display: none; }
-        .arb-nav-pill {
-          display: inline-flex; align-items: center; gap: 5px;
-          padding: 7px 13px; border-radius: 999px; font-size: 12px; font-weight: 800;
-          color: var(--arb-text-muted); background: var(--arb-surface-soft);
-          border: 1px solid var(--arb-border-subtle); text-decoration: none; white-space: nowrap; flex-shrink: 0;
-        }
-        .arb-nav-pill i { color: var(--arb-gold); font-size: 12px; }
-        .arb-nav-pill.active {
-          background: linear-gradient(135deg, #f5d061 0%, #c9971c 100%);
-          color: #090d16; border-color: transparent;
-          box-shadow: 0 6px 16px rgba(212, 175, 55, 0.35);
-        }
-        .arb-nav-pill.active i { color: #090d16; }
-
-        /* ===== القائمة الجانبية ===== */
-        .arb-drawer-ov { position: fixed; inset: 0; background: rgba(0, 0, 0, 0.62); backdrop-filter: blur(6px); z-index: 1000; opacity: 0; visibility: hidden; transition: all 0.25s; }
+        /* ===== القائمة الجانبية الزجاجية ===== */
+        .arb-drawer-ov { position: fixed; inset: 0; background: rgba(15, 23, 42, 0.36); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); z-index: 1000; opacity: 0; visibility: hidden; transition: all 0.24s; }
         .arb-drawer-ov.open { opacity: 1; visibility: visible; }
         .arb-drawer {
-          position: fixed; top: 0; right: -300px; width: 285px; max-width: 85vw; height: 100%;
-          background: var(--arb-surface-2); border-left: 1px solid var(--arb-border);
-          padding: calc(16px + env(safe-area-inset-top)) 12px calc(24px + env(safe-area-inset-bottom)) 12px;
-          z-index: 1001; transition: right 0.28s ease; overflow-y: auto;
+          position: fixed; top: 0; right: -295px; width: 280px; max-width: 84vw; height: 100%;
+          background: rgba(248, 250, 252, 0.96); backdrop-filter: blur(24px); -webkit-backdrop-filter: blur(24px);
+          border-left: 1px solid rgba(28, 28, 30, 0.08);
+          padding: calc(14px + env(safe-area-inset-top)) 12px calc(24px + env(safe-area-inset-bottom)) 12px;
+          z-index: 1001; transition: right 0.26s cubic-bezier(0.2, 0.9, 0.2, 1); overflow-y: auto;
         }
         .arb-drawer-ov.open .arb-drawer { right: 0; }
         .arb-drawer-link {
           display: flex; align-items: center; gap: 10px; width: 100%;
-          padding: 10px 12px; margin: 6px 0; border-radius: 13px;
-          background: var(--arb-surface-soft); border: 1px solid var(--arb-border-subtle);
-          color: var(--arb-text); text-decoration: none; font-size: 13px; font-weight: 800; cursor: pointer; text-align: right;
+          padding: 10px 12px; margin: 5px 0; border-radius: 8px;
+          background: rgba(255, 255, 255, 0.86); border: 1px solid rgba(28, 28, 30, 0.06);
+          color: #1c1c1e; text-decoration: none; font-size: 13px; font-weight: 600; cursor: pointer; text-align: right;
+          box-shadow: 0 2px 5px rgba(15, 23, 42, 0.03), inset 0 1px 0 #ffffff;
         }
-        .arb-drawer-link i { width: 20px; text-align: center; color: var(--arb-gold); }
-        .arb-drawer-link.active { background: linear-gradient(135deg, #f5d061 0%, #c9971c 100%); color: #090d16; border: none; }
-        .arb-drawer-link.active i { color: #090d16; }
-        .arb-drawer-link.vip-special { background: linear-gradient(135deg, #7c3aed, #be123c, #d97706); color: #fff; border: none; }
+        .arb-drawer-link i { width: 18px; text-align: center; color: #3a3a3c; }
+        .arb-drawer-link.active { background: linear-gradient(180deg, #323234 0%, #1c1c1e 100%); color: #ffffff; border: none; }
+        .arb-drawer-link.active i { color: #ffffff; }
+        .arb-drawer-link.vip-special { background: linear-gradient(135deg, #1c1c1e, #3f3f46); color: #fde047; border: none; }
         .arb-drawer-link.vip-special i { color: #fde047; }
 
-        /* ===== الشريط السفلي العائم ===== */
-        .arb-bottom-dock {
-          position: fixed; bottom: calc(10px + env(safe-area-inset-bottom)); left: 50%; transform: translateX(-50%);
-          width: calc(100% - 20px); max-width: 490px;
-          background: var(--arb-dock-bg); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
-          border: 1px solid var(--arb-border); border-radius: 20px;
-          padding: 7px 6px; z-index: 990;
-          box-shadow: 0 12px 32px rgba(0, 0, 0, 0.42);
+        /* ===== شريط التنقل السفلي بستايل آيفون (ملتصق بالأسفل بزجاج بخاري) ===== */
+        .ios-tabbar {
+          position: fixed; bottom: 0; left: 0; right: 0;
+          background: var(--arb-dock-bg);
+          backdrop-filter: blur(24px); -webkit-backdrop-filter: blur(24px);
+          border-top: 1px solid rgba(28, 28, 30, 0.08);
+          padding: 6px 8px calc(6px + env(safe-area-inset-bottom)) 8px;
+          z-index: 960;
+          display: flex; justify-content: center;
+        }
+        .ios-tabbar-inner {
+          width: 100%; max-width: 460px;
           display: flex; align-items: center; justify-content: space-around;
         }
-        .arb-dock-item {
-          flex: 1; display: flex; flex-direction: column; align-items: center; gap: 2px;
-          text-decoration: none; color: var(--arb-text-muted); font-size: 10px; font-weight: 800;
+        .ios-tab-item {
+          flex: 1; display: flex; flex-direction: column; align-items: center; gap: 3px;
+          text-decoration: none; color: #8e8e93; font-size: 10px; font-weight: 600;
+          padding: 4px 0; transition: color 0.15s;
         }
-        .arb-dock-item i { font-size: 16px; padding: 6px 14px; border-radius: 12px; transition: all 0.2s; }
-        .arb-dock-item.active { color: var(--arb-gold); }
-        .arb-dock-item.active i { background: linear-gradient(135deg, #f5d061 0%, #c9971c 100%); color: #090d16; box-shadow: 0 4px 12px rgba(212, 175, 55, 0.35); }
+        .ios-tab-item i { font-size: 18px; }
+        .ios-tab-item.active { color: #1c1c1e; font-weight: 700; }
 
-        /* ===== الأزرار والحقول ===== */
+        /* ===== الأزرار والحقول (Soft 3D + استدارة خفيفة 8px) ===== */
         .arb-btn {
           display: inline-flex; align-items: center; justify-content: center; gap: 6px;
-          padding: 9px 16px; border-radius: 12px; font-size: 13px; font-weight: 800;
-          cursor: pointer; text-decoration: none; border: 1px solid transparent; transition: transform 0.15s ease;
+          padding: 9px 15px; border-radius: 8px; font-size: 13px; font-weight: 700;
+          cursor: pointer; text-decoration: none; border: 1px solid transparent; transition: transform 0.14s ease;
         }
         .arb-btn:active { transform: scale(0.96); }
-        .arb-btn-gold { background: linear-gradient(135deg, #f5d061 0%, #c9971c 100%); color: #090d16; box-shadow: 0 6px 16px rgba(212, 175, 55, 0.3); }
-        .arb-btn-emerald { background: linear-gradient(135deg, #10b981 0%, #047857 100%); color: #ffffff; }
-        .arb-btn-danger { background: linear-gradient(135deg, #f43f5e 0%, #be123c 100%); color: #ffffff; }
-        .arb-btn-ghost { background: var(--arb-surface-soft); color: var(--arb-text); border-color: var(--arb-border); }
+        .arb-btn-gold {
+          background: linear-gradient(180deg, #323234 0%, #1c1c1e 100%);
+          color: #ffffff;
+          box-shadow: 0 5px 14px rgba(28, 28, 30, 0.18), inset 0 1px 0 rgba(255,255,255,0.22);
+        }
+        .arb-btn-emerald { background: linear-gradient(180deg, #10b981 0%, #059669 100%); color: #ffffff; box-shadow: 0 4px 12px rgba(16,185,129,0.22); }
+        .arb-btn-danger { background: linear-gradient(180deg, #f43f5e 0%, #e11d48 100%); color: #ffffff; }
+        .arb-btn-ghost {
+          background: rgba(255, 255, 255, 0.9); color: #1c1c1e;
+          border-color: rgba(28, 28, 30, 0.1);
+          box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04), inset 0 1px 0 #ffffff;
+        }
         .arb-btn-full { display: flex; width: 100%; padding: 11px; }
 
         .arb-input, .arb-textarea, .arb-select {
-          display: block; width: 100%; padding: 10px 13px; margin: 6px 0;
-          border-radius: 13px; border: 1px solid var(--arb-border);
-          background: var(--arb-input-bg); color: var(--arb-text);
-          font-size: 14.5px; font-weight: 600; text-align: right; outline: none;
+          display: block; width: 100%; padding: 10px 12px; margin: 6px 0;
+          border-radius: 8px; border: 1px solid rgba(28, 28, 30, 0.1);
+          background: var(--arb-input-bg); color: #1c1c1e;
+          font-size: 14.5px; font-weight: 500; text-align: right; outline: none;
+          box-shadow: inset 0 1px 3px rgba(15, 23, 42, 0.04);
         }
-        .arb-input:focus, .arb-textarea:focus { border-color: var(--arb-gold); box-shadow: 0 0 0 3px rgba(245, 208, 97, 0.15); }
-        .arb-textarea { min-height: 82px; resize: vertical; line-height: 1.65; }
+        .arb-input:focus, .arb-textarea:focus { border-color: #1c1c1e; box-shadow: 0 0 0 3px rgba(28, 28, 30, 0.08); }
+        .arb-textarea { min-height: 84px; resize: vertical; line-height: 1.65; }
 
         /* ===== الرتب والمستويات ===== */
-        .arb-rank { display: inline-flex; align-items: center; gap: 3px; padding: 2px 9px; border-radius: 999px; font-size: 10px; font-weight: 800; }
-        .arb-rank-founder { background: linear-gradient(135deg, #f5d061, #b8860b); color: #090d16; }
-        .arb-rank-admin   { background: linear-gradient(135deg, #a855f7, #6d28d9); color: #fff; }
-        .arb-rank-mod     { background: linear-gradient(135deg, #10b981, #047857); color: #fff; }
-        .arb-rank-vip     { background: linear-gradient(135deg, #f97316, #c2410c); color: #fff; }
-        .arb-rank-member  { background: var(--arb-surface-soft); color: var(--arb-gold); border: 1px solid var(--arb-border); }
+        .arb-rank { display: inline-flex; align-items: center; gap: 3px; padding: 2px 7px; border-radius: 6px; font-size: 10px; font-weight: 700; }
+        .arb-rank-founder { background: #1c1c1e; color: #f5d061; }
+        .arb-rank-admin   { background: #4f46e5; color: #fff; }
+        .arb-rank-mod     { background: #059669; color: #fff; }
+        .arb-rank-vip     { background: #d97706; color: #fff; }
+        .arb-rank-member  { background: rgba(28, 28, 30, 0.07); color: #3a3a3c; }
 
         .arb-lvl-pill {
-          position: absolute; top: -6px; right: -6px; z-index: 6;
-          padding: 1px 6px; border-radius: 999px; font-size: 8.5px; font-weight: 900;
-          background: linear-gradient(135deg, #0f172a, #1e293b); color: #f5d061;
-          border: 1.5px solid #f5d061; pointer-events: none;
+          position: absolute; top: -5px; right: -5px; z-index: 6;
+          padding: 1px 5px; border-radius: 6px; font-size: 8.5px; font-weight: 800;
+          background: #1c1c1e; color: #ffffff; border: 1.5px solid #ffffff; pointer-events: none;
         }
 
-        /* ===== شارات وإطارات وبطاقات الـ VIP (5 فئات) ===== */
-        .arb-crown-float { position: absolute; top: -12px; left: -5px; z-index: 9; font-size: 14px; filter: drop-shadow(0 2px 4px rgba(0,0,0,0.6)); pointer-events: none; }
-        .arb-vip-badge { display: inline-flex; align-items: center; gap: 3px; padding: 2px 8px; border-radius: 999px; font-size: 9.5px; font-weight: 900; vertical-align: middle; }
+        /* ===== شارات وإطارات وبطاقات الـ VIP (5 فئات متدرجة) ===== */
+        .arb-crown-float { position: absolute; top: -11px; left: -4px; z-index: 9; font-size: 13px; filter: drop-shadow(0 2px 3px rgba(0,0,0,0.35)); pointer-events: none; }
+        .arb-vip-badge { display: inline-flex; align-items: center; gap: 3px; padding: 2px 7px; border-radius: 6px; font-size: 9.5px; font-weight: 800; vertical-align: middle; }
         .arb-vip-badge-bronze  { background: linear-gradient(135deg, #d97706, #92400e); color: #fff; }
         .arb-vip-badge-silver  { background: linear-gradient(135deg, #94a3b8, #475569); color: #fff; }
-        .arb-vip-badge-gold    { background: linear-gradient(135deg, #fde047, #b8860b); color: #090d16; }
-        .arb-vip-badge-diamond { background: linear-gradient(135deg, #38bdf8, #2563eb); color: #fff; }
-        .arb-vip-badge-royal   { background: linear-gradient(90deg, #7c3aed, #be123c, #f59e0b, #7c3aed); background-size: 220% auto; animation: arbGoldShine 2.4s linear infinite; color: #fef08a; }
+        .arb-vip-badge-gold    { background: linear-gradient(135deg, #f59e0b, #b45309); color: #fff; }
+        .arb-vip-badge-diamond { background: linear-gradient(135deg, #0ea5e9, #2563eb); color: #fff; }
+        .arb-vip-badge-royal   { background: linear-gradient(135deg, #1c1c1e, #4c1d95, #be123c); color: #fde047; }
 
-        .arb-vip-frame-bronze  { background: linear-gradient(135deg, #f59e0b, #92400e) !important; box-shadow: 0 0 10px rgba(217,119,6,0.5) !important; }
-        .arb-vip-frame-silver  { background: linear-gradient(135deg, #f8fafc, #64748b, #e2e8f0) !important; box-shadow: 0 0 12px rgba(148,163,184,0.55) !important; }
-        .arb-vip-frame-gold    { background: linear-gradient(135deg, #fef08a, #f59e0b, #b45309) !important; box-shadow: 0 0 14px rgba(245,158,11,0.75) !important; }
-        .arb-vip-frame-diamond { background: linear-gradient(135deg, #7dd3fc, #2563eb, #a855f7) !important; box-shadow: 0 0 16px rgba(56,189,248,0.8) !important; }
-        .arb-vip-frame-royal   { background: linear-gradient(135deg, #fde047, #e11d48, #7c3aed) !important; box-shadow: 0 0 18px rgba(245,208,97,0.9) !important; }
+        .arb-vip-frame-bronze  { background: linear-gradient(135deg, #f59e0b, #92400e) !important; }
+        .arb-vip-frame-silver  { background: linear-gradient(135deg, #e2e8f0, #64748b) !important; }
+        .arb-vip-frame-gold    { background: linear-gradient(135deg, #fde047, #d97706) !important; }
+        .arb-vip-frame-diamond { background: linear-gradient(135deg, #38bdf8, #2563eb, #7c3aed) !important; }
+        .arb-vip-frame-royal   { background: linear-gradient(135deg, #f5d061, #e11d48, #1c1c1e) !important; }
 
-        .arb-vip-card-bronze  { border-right: 4px solid #d97706 !important; }
-        .arb-vip-card-silver  { border-right: 4px solid #94a3b8 !important; }
-        .arb-vip-card-gold    { border: 1px solid rgba(245, 208, 97, 0.65) !important; border-right: 4px solid #f5d061 !important; }
-        .arb-vip-card-diamond { border: 1px solid rgba(56, 189, 248, 0.65) !important; border-right: 4px solid #38bdf8 !important; box-shadow: 0 8px 24px rgba(56, 189, 248, 0.16) !important; }
-        .arb-vip-card-royal   { border: 1.5px solid rgba(245, 208, 97, 0.85) !important; border-right: 4px solid #f5d061 !important; box-shadow: 0 10px 28px rgba(212, 175, 55, 0.22) !important; }
+        .arb-vip-card-bronze  { border-right: 3.5px solid #d97706 !important; }
+        .arb-vip-card-silver  { border-right: 3.5px solid #64748b !important; }
+        .arb-vip-card-gold    { border-right: 3.5px solid #f59e0b !important; }
+        .arb-vip-card-diamond { border-right: 3.5px solid #0ea5e9 !important; }
+        .arb-vip-card-royal   { border-right: 3.5px solid #1c1c1e !important; box-shadow: 0 10px 28px rgba(28, 28, 30, 0.1), inset 0 1px 0 #ffffff !important; }
 
         .arb-vip-photo-bronze  { border: 2px solid #d97706 !important; }
         .arb-vip-photo-silver  { border: 2px solid #94a3b8 !important; }
-        .arb-vip-photo-gold    { border: 2.5px solid #f5d061 !important; box-shadow: 0 6px 18px rgba(245,208,97,0.35) !important; }
-        .arb-vip-photo-diamond { border: 2.5px solid #38bdf8 !important; box-shadow: 0 6px 20px rgba(56,189,248,0.4) !important; }
-        .arb-vip-photo-royal   { border: 3px solid #f5d061 !important; box-shadow: 0 0 0 2px rgba(225,29,72,0.6), 0 8px 24px rgba(245,208,97,0.45) !important; }
+        .arb-vip-photo-gold    { border: 2px solid #f59e0b !important; }
+        .arb-vip-photo-diamond { border: 2px solid #0ea5e9 !important; }
+        .arb-vip-photo-royal   { border: 2.5px solid #1c1c1e !important; }
 
-        .arb-medals-box { background: var(--arb-surface-soft); border: 1px solid var(--arb-border); border-radius: 14px; padding: 10px; margin: 8px 0; text-align: center; }
-        .arb-medals-title { font-size: 12px; font-weight: 900; color: var(--arb-gold); margin-bottom: 8px; }
+        .arb-medals-box { background: var(--arb-surface-soft); border: 1px solid var(--arb-border); border-radius: 10px; padding: 10px; margin: 8px 0; text-align: center; }
+        .arb-medals-title { font-size: 12px; font-weight: 700; color: #1c1c1e; margin-bottom: 8px; }
         .arb-medals-grid { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; }
-        .arb-medal-chip { display: inline-flex; align-items: center; gap: 4px; padding: 5px 11px; border-radius: 999px; font-size: 11px; font-weight: 900; color: #fff; }
-        .arb-m-bronze  { background: linear-gradient(135deg, #d97706, #92400e); }
-        .arb-m-silver  { background: linear-gradient(135deg, #94a3b8, #475569); }
-        .arb-m-gold    { background: linear-gradient(135deg, #f59e0b, #b45309); }
-        .arb-m-diamond { background: linear-gradient(135deg, #38bdf8, #1d4ed8); }
-        .arb-m-royal   { background: linear-gradient(135deg, #7c3aed, #be123c, #d97706); }
-        .arb-m-fire    { background: linear-gradient(135deg, #f97316, #dc2626); }
+        .arb-medal-chip { display: inline-flex; align-items: center; gap: 4px; padding: 4px 10px; border-radius: 6px; font-size: 11px; font-weight: 700; color: #fff; }
+        .arb-m-bronze  { background: #b45309; } .arb-m-silver  { background: #475569; } .arb-m-gold { background: #d97706; }
+        .arb-m-diamond { background: #0284c7; } .arb-m-royal   { background: #1c1c1e; color: #fde047; } .arb-m-fire { background: #dc2626; }
 
-        @keyframes arbGoldShine { 0%{background-position:0% 50%} 50%{background-position:100% 50%} 100%{background-position:0% 50%} }
-
-        /* ===== الإعلانات، التنبيهات، السبلاش، النوافذ ===== */
         .arb-pinned-banner {
-          background: linear-gradient(135deg, rgba(245, 208, 97, 0.16), rgba(16, 185, 129, 0.14));
-          border: 1px solid var(--arb-gold); border-radius: 14px; padding: 10px 12px; margin: 8px 0;
-          font-size: 12.5px; font-weight: 800; color: var(--arb-text);
+          background: rgba(28, 28, 30, 0.92); color: #ffffff;
+          border-radius: 8px; padding: 9px 12px; margin: 8px 0; font-size: 12px; font-weight: 600;
         }
-        .arb-info-note { background: var(--arb-surface-soft); border: 1px solid var(--arb-border-subtle); border-radius: 13px; padding: 11px; font-size: 12.5px; font-weight: 700; text-align: center; color: var(--arb-text-muted); }
+        .arb-info-note { background: var(--arb-surface-soft); border: 1px solid var(--arb-border-subtle); border-radius: 8px; padding: 11px; font-size: 12.5px; font-weight: 600; text-align: center; color: var(--arb-text-muted); }
 
         .arb-toast {
-          position: fixed; top: calc(14px + env(safe-area-inset-top)); left: 50%; transform: translateX(-50%);
-          background: #111827; color: #f8fafc; border: 1px solid var(--arb-gold);
-          border-radius: 14px; padding: 10px 18px; font-size: 12.5px; font-weight: 800; z-index: 99998;
-          box-shadow: 0 12px 30px rgba(0, 0, 0, 0.5); max-width: 92%; text-align: center;
+          position: fixed; top: calc(60px + env(safe-area-inset-top)); left: 50%; transform: translateX(-50%);
+          background: rgba(28, 28, 30, 0.94); color: #ffffff; backdrop-filter: blur(12px);
+          border-radius: 8px; padding: 9px 16px; font-size: 12.5px; font-weight: 600; z-index: 99998;
+          box-shadow: 0 10px 26px rgba(15, 23, 42, 0.22); max-width: 90%; text-align: center;
         }
-        .arb-splash { position: fixed; inset: 0; background: #090d16; z-index: 99999; display: flex; align-items: center; justify-content: center; transition: opacity 0.25s; }
-        .arb-splash-box { text-align: center; padding: 28px 36px; border-radius: 22px; background: rgba(17, 24, 39, 0.92); border: 1px solid rgba(245, 208, 97, 0.4); }
-        .arb-splash-crest { width: 62px; height: 62px; margin: 0 auto 12px auto; border-radius: 18px; background: linear-gradient(135deg, #f5d061, #b8860b); color: #090d16; font-size: 28px; display: flex; align-items: center; justify-content: center; }
-        .arb-splash-name { font-size: 22px; font-weight: 900; color: #f5d061; }
-        .arb-splash-sub { font-size: 12px; color: #94a3b8; margin-top: 4px; }
+        .arb-splash { position: fixed; inset: 0; background: #f3f5f8; z-index: 99999; display: flex; align-items: center; justify-content: center; transition: opacity 0.24s; }
+        .arb-splash-box { text-align: center; padding: 26px 34px; border-radius: 12px; background: rgba(255,255,255,0.9); border: 1px solid #ffffff; box-shadow: var(--arb-shadow); }
+        .arb-splash-crest { width: 54px; height: 54px; margin: 0 auto 10px auto; border-radius: 12px; background: linear-gradient(180deg,#323234,#1c1c1e); color: #fff; font-size: 24px; display: flex; align-items: center; justify-content: center; }
+        .arb-splash-name { font-size: 20px; font-weight: 800; color: #1c1c1e; }
+        .arb-splash-sub { font-size: 12px; color: #6e6e73; margin-top: 3px; }
 
-        .arb-modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.65); backdrop-filter: blur(6px); z-index: 99995; display: flex; align-items: center; justify-content: center; padding: 16px; }
-        .arb-modal-card { width: 100%; max-width: 400px; background: var(--arb-surface-2); border: 1px solid var(--arb-border); border-radius: 18px; padding: 14px; box-shadow: 0 20px 50px rgba(0,0,0,0.5); }
-        .arb-modal-head { padding: 10px 12px; border-radius: 12px; font-size: 14px; font-weight: 900; margin-bottom: 8px; }
+        .arb-modal-overlay { position: fixed; inset: 0; background: rgba(15, 23, 42, 0.42); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); z-index: 99995; display: flex; align-items: flex-end; justify-content: center; padding: 0; }
+        .arb-modal-card { width: 100%; max-width: 460px; background: rgba(255,255,255,0.98); border-radius: 14px 14px 0 0; padding: 16px 14px calc(18px + env(safe-area-inset-bottom)) 14px; box-shadow: 0 -10px 34px rgba(15,23,42,0.16); }
+        .arb-modal-head { padding: 8px 10px; border-radius: 8px; font-size: 14px; font-weight: 700; margin-bottom: 10px; }
 
         .arb-zoom-img {
           position: fixed !important; inset: 0 !important; width: 100vw !important; height: 100vh !important;
           max-width: none !important; max-height: none !important; object-fit: contain !important;
-          background: rgba(5, 8, 15, 0.96) !important; z-index: 99999 !important; margin: 0 !important; border: none !important; border-radius: 0 !important;
+          background: rgba(15, 23, 42, 0.94) !important; z-index: 99999 !important; margin: 0 !important; border: none !important; border-radius: 0 !important;
         }
-        .arb-footer { text-align: center; font-size: 11.5px; color: var(--arb-text-muted); padding: 12px; font-weight: 700; }
+        .arb-footer { text-align: center; font-size: 11px; color: #8e8e93; padding: 14px 8px; font-weight: 600; }
       `;
       document.head.appendChild(st);
     }
@@ -827,7 +807,7 @@ const ArabiyoonCore = {
       const d = this._pinnedAnnouncementData;
       if (d && d.active && d.text) {
         host.classList.remove("hidden");
-        host.innerHTML = `<div class="arb-pinned-banner"><i class="fa-solid fa-bullhorn" style="color:var(--arb-gold); margin-left:6px;"></i> <strong>إعلان الإدارة:</strong> ${this.escapeHtml(d.text)}</div>`;
+        host.innerHTML = `<div class="arb-pinned-banner"><i class="fa-solid fa-bullhorn" style="margin-left:6px;"></i> ${this.escapeHtml(d.text)}</div>`;
       } else { host.classList.add("hidden"); host.innerHTML = ""; }
     }
   },
@@ -837,10 +817,10 @@ const ArabiyoonCore = {
     if (!target) return;
     if (pageType === "auth") {
       target.innerHTML = `
-        <div class="arb-header" style="text-align:center; padding:18px 12px;">
-          <div class="arb-crest" style="width:56px; height:56px; font-size:24px; margin:0 auto 10px auto;"><i class="fa-solid fa-crown"></i></div>
-          <div class="arb-brand-title" style="font-size:22px;">العربيون</div>
-          <div style="font-size:12px; color:var(--arb-text-muted); margin-top:3px; font-weight:700;">ديوان الفخامة والتواصل العربي الراقي</div>
+        <div style="text-align:center; padding:18px 10px 8px 10px;">
+          <div class="ios-brand-mark" style="width:52px; height:52px; font-size:22px; border-radius:12px; margin:0 auto 10px auto;"><i class="fa-solid fa-feather-pointed"></i></div>
+          <div style="font-size:22px; font-weight:800; color:#1c1c1e;">العربيون</div>
+          <div style="font-size:12.5px; color:#6e6e73; margin-top:3px;">تطبيق التواصل الاجتماعي الراقي</div>
         </div>
       `;
       return;
@@ -850,93 +830,55 @@ const ArabiyoonCore = {
     const uName = this.escapeHtml(u.name || "عضو");
     const uRank = this.escapeHtml(this.isAdmin() ? (u.rank || "المؤسس") : (u.rank || "عضو"));
     const uAv = u.avatar || DEFAULT_AVATAR;
-    const isLight = this.getThemeMode() === "light";
-
-    const navHtml = this.navItems.map((it) => `
-      <a href="${it.url}" class="arb-nav-pill ${it.key === this.activePage ? 'active' : ''}" ${it.key === this.activePage ? 'id="arbActiveNav"' : ''}>
-        <i class="fa-solid ${it.icon}"></i> ${it.label}
-      </a>
-    `).join("");
 
     target.innerHTML = `
-      <div class="arb-header">
-        <div class="arb-row-between">
-          <a href="index.html" class="arb-brand">
-            <div class="arb-crest"><i class="fa-solid fa-crown"></i></div>
-            <div>
-              <div class="arb-brand-title">العربيون</div>
-              <div class="arb-brand-sub"><span class="arb-dot-live"></span> متصل بالديوان</div>
-            </div>
+      <header class="ios-navbar">
+        <div class="ios-navbar-inner">
+          <a href="index.html" class="ios-brand">
+            <span class="ios-brand-mark"><i class="fa-solid fa-feather-pointed"></i></span>
+            <span>العربيون</span>
           </a>
 
-          <div class="arb-dock-icons">
-            <button type="button" id="arbThemeToggleBtn" class="arb-icon-btn" onclick="ArabiyoonCore.toggleThemeMode()" title="تبديل المظهر">
-              <i class="fa-solid ${isLight ? 'fa-moon' : 'fa-sun'}"></i>
-            </button>
+          <div class="ios-nav-actions">
             <a href="user-friends.html?tab=requests" class="arb-icon-btn" title="طلبات الصداقة">
               <i class="fa-solid fa-user-plus"></i>
               <span id="arbFriendBadge" class="arb-badge green hidden">0</span>
             </a>
             <a href="messages.html" class="arb-icon-btn" title="الرسائل الخاصة">
-              <i class="fa-solid fa-envelope"></i>
+              <i class="fa-regular fa-paper-plane"></i>
               <span id="arbMsgBadge" class="arb-badge hidden">0</span>
             </a>
             <a href="notifications.html" class="arb-icon-btn" title="الإشعارات">
-              <i class="fa-solid fa-bell"></i>
+              <i class="fa-regular fa-bell"></i>
               <span id="arbNotifBadge" class="arb-badge hidden">0</span>
             </a>
             <button type="button" id="arbMenuBtn" class="arb-icon-btn gold-solid" title="القائمة"><i class="fa-solid fa-bars"></i></button>
           </div>
         </div>
-
-        <div class="arb-user-bar">
-          <a href="profile.html" class="arb-user-bar-link">
-            <div class="arb-av-frame ${this.getVipFrameClass(u)}">
-              ${this.renderVipCrown(u)}
-              <img src="${uAv}" alt="avatar">
-              ${this.renderLevelBadge(u.points)}
-            </div>
-            <div style="min-width:0; flex:1;">
-              <div style="display:flex; align-items:center; gap:5px; flex-wrap:wrap;">
-                <span style="font-size:14px; font-weight:900; ${this.getCustomNameStyle(u)}">${uName}</span>
-                ${this.renderVipBadge(u)}
-              </div>
-              <div style="margin-top:2px;">
-                <span class="arb-rank ${this.getRankClass(uRank)}"><i class="fa-solid fa-shield-halved" style="font-size:9px;"></i> ${uRank}</span>
-              </div>
-            </div>
-          </a>
-
-          <div class="arb-flex">
-            ${this.isAdmin() ? `<a href="admin.html" class="arb-btn arb-btn-gold" style="padding:6px 11px; font-size:11.5px;"><i class="fa-solid fa-shield-halved"></i> الإدارة</a>` : `<a href="edit-profile.html" class="arb-btn arb-btn-ghost" style="padding:6px 11px; font-size:11.5px;"><i class="fa-solid fa-pen"></i> تعديل</a>`}
-          </div>
-        </div>
-
-        <div class="arb-nav-strip" id="arbNavStrip">${navHtml}</div>
-      </div>
+      </header>
 
       <div id="arbPinnedHost" class="hidden"></div>
 
       <div class="arb-drawer-ov" id="arbDrawerOv">
         <div class="arb-drawer">
           <div class="arb-row-between" style="padding-bottom:12px; border-bottom:1px solid var(--arb-border); margin-bottom:10px;">
-            <div class="arb-flex" style="min-width:0;">
-              <img src="${uAv}" style="width:42px; height:42px; border-radius:12px; object-fit:cover; border:2px solid var(--arb-gold);">
+            <a href="profile.html" class="arb-flex" style="text-decoration:none; min-width:0;">
+              <img src="${uAv}" style="width:42px; height:42px; border-radius:10px; object-fit:cover; border:1.5px solid #1c1c1e;">
               <div style="min-width:0;">
-                <div style="font-size:14px; font-weight:900; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${uName}</div>
-                <div style="font-size:11px; color:var(--arb-gold); font-weight:800;">${uRank}</div>
+                <div style="font-size:14px; font-weight:700; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${uName}</div>
+                <div style="font-size:11px; color:#6e6e73; font-weight:600;">${uRank} • Lv.${this.getLevelInfo(u.points).level}</div>
               </div>
-            </div>
+            </a>
             <button type="button" id="arbDrawerClose" class="arb-icon-btn"><i class="fa-solid fa-xmark"></i></button>
           </div>
 
           ${this.isAdmin() ? `<a href="admin.html" class="arb-drawer-link active"><i class="fa-solid fa-shield-halved"></i> لوحة الإدارة والتحكم</a>` : ""}
-          <a href="vip.html" class="arb-drawer-link vip-special"><i class="fa-solid fa-crown"></i> الديوان الملكي VIP</a>
-          <a href="index.html" class="arb-drawer-link ${this.activePage==='home'?'active':''}"><i class="fa-solid fa-house"></i> الساحة الرئيسية</a>
+          <a href="vip.html" class="arb-drawer-link vip-special"><i class="fa-solid fa-crown"></i> عضويات VIP الملكية</a>
+          <a href="index.html" class="arb-drawer-link ${this.activePage==='home'?'active':''}"><i class="fa-solid fa-house"></i> الرئيسية</a>
           <a href="profile.html" class="arb-drawer-link ${this.activePage==='profile'?'active':''}"><i class="fa-solid fa-user"></i> الملف الشخصي</a>
           <a href="edit-profile.html" class="arb-drawer-link"><i class="fa-solid fa-user-pen"></i> تعديل الملف والتخصيص</a>
           <a href="leaderboard.html" class="arb-drawer-link ${this.activePage==='leaderboard'?'active':''}"><i class="fa-solid fa-trophy"></i> لوحة الشرف والمتصدرون</a>
-          <a href="online.html" class="arb-drawer-link ${this.activePage==='online'?'active':''}"><i class="fa-solid fa-tower-broadcast"></i> المتواجدون الآن</a>
+          <a href="online.html" class="arb-drawer-link ${this.activePage==='online'?'active':''}"><i class="fa-solid fa-signal"></i> المتواجدون الآن</a>
           <a href="members.html" class="arb-drawer-link ${this.activePage==='members'?'active':''}"><i class="fa-solid fa-users"></i> دليل الأعضاء</a>
           <a href="chat.html" class="arb-drawer-link ${this.activePage==='chat'?'active':''}"><i class="fa-solid fa-comments"></i> الدردشة العامة</a>
           <a href="messages.html" class="arb-drawer-link ${this.activePage==='messages'?'active':''}"><i class="fa-solid fa-envelope"></i> الرسائل الخاصة</a>
@@ -945,8 +887,7 @@ const ArabiyoonCore = {
           <a href="upload-photo.html" class="arb-drawer-link ${this.activePage==='photos'?'active':''}"><i class="fa-solid fa-images"></i> معرض الصور</a>
           <a href="user-photos.html" class="arb-drawer-link"><i class="fa-solid fa-photo-film"></i> ألبوم صوري</a>
           <a href="photos.html" class="arb-drawer-link"><i class="fa-solid fa-cloud-arrow-up"></i> رفع صورة جديدة</a>
-          <a href="notifications.html" class="arb-drawer-link ${this.activePage==='notifications'?'active':''}"><i class="fa-solid fa-bell"></i> الإشعارات</a>
-          <button type="button" id="arbInstallBtn" class="arb-drawer-link ${this.deferredInstallPrompt?'':'hidden'}" onclick="ArabiyoonCore.triggerPwaInstall()"><i class="fa-solid fa-mobile-screen-button"></i> تثبيت تطبيق العربيون</button>
+          <button type="button" id="arbInstallBtn" class="arb-drawer-link ${this.deferredInstallPrompt?'':'hidden'}" onclick="ArabiyoonCore.triggerPwaInstall()"><i class="fa-solid fa-mobile-screen-button"></i> تثبيت التطبيق</button>
           <button type="button" class="arb-drawer-link" style="color:var(--arb-crimson); margin-top:12px;" id="arbLogoutBtn"><i class="fa-solid fa-right-from-bracket" style="color:var(--arb-crimson);"></i> تسجيل الخروج</button>
         </div>
       </div>
@@ -956,16 +897,7 @@ const ArabiyoonCore = {
     document.getElementById("arbMenuBtn").onclick = () => ov.classList.add("open");
     document.getElementById("arbDrawerClose").onclick = () => ov.classList.remove("open");
     ov.onclick = (e) => { if (e.target === ov) ov.classList.remove("open"); };
-    document.getElementById("arbLogoutBtn").onclick = () => { if (confirm("هل تريد تسجيل الخروج من العربيون؟")) this.logout(); };
-
-    const activeNav = document.getElementById("arbActiveNav");
-    const strip = document.getElementById("arbNavStrip");
-    if (activeNav && strip) {
-      try {
-        const sR = strip.getBoundingClientRect(), aR = activeNav.getBoundingClientRect();
-        strip.scrollLeft += (aR.left + aR.width / 2) - (sR.left + sR.width / 2);
-      } catch (e) {}
-    }
+    document.getElementById("arbLogoutBtn").onclick = () => { if (confirm("هل تريد تسجيل الخروج؟")) this.logout(); };
 
     this.updateHeaderBadgesUI();
     if (this.currentUser && !this._listenersStarted) {
@@ -976,22 +908,22 @@ const ArabiyoonCore = {
 
   renderFooter: function () {
     const f = document.getElementById("arb-footer");
-    if (f) f.innerHTML = `<div class="arb-footer">جميع الحقوق محفوظة لمنصة <strong>العربيون</strong> © 2026</div>`;
+    if (f) f.innerHTML = `<div class="arb-footer">العربيون © 2026</div>`;
   },
 
   renderBottomDock: function () {
     const old = document.getElementById("arbBottomDock"); if (old) old.remove();
-    const dock = document.createElement("div");
+    const dock = document.createElement("nav");
     dock.id = "arbBottomDock";
-    dock.className = "arb-bottom-dock";
+    dock.className = "ios-tabbar";
     const tabs = [
-      { key: "home",    label: "الساحة",   icon: "fa-house",      url: "index.html" },
+      { key: "home",    label: "الرئيسية", icon: "fa-house",      url: "index.html" },
       { key: "chat",    label: "الدردشة",  icon: "fa-comments",   url: "chat.html" },
       { key: "forums",  label: "المنتدى",  icon: "fa-scroll",     url: "forum.html" },
-      { key: "vip",     label: "الملكي",   icon: "fa-crown",      url: "vip.html" },
+      { key: "vip",     label: "VIP",      icon: "fa-crown",      url: "vip.html" },
       { key: "profile", label: "حسابي",    icon: "fa-user",       url: "profile.html" }
     ];
-    dock.innerHTML = tabs.map((t) => `<a href="${t.url}" class="arb-dock-item ${this.activePage===t.key?'active':''}"><i class="fa-solid ${t.icon}"></i><span>${t.label}</span></a>`).join("");
+    dock.innerHTML = `<div class="ios-tabbar-inner">${tabs.map((t) => `<a href="${t.url}" class="ios-tab-item ${this.activePage===t.key?'active':''}"><i class="fa-solid ${t.icon}"></i><span>${t.label}</span></a>`).join("")}</div>`;
     document.body.appendChild(dock);
   },
 

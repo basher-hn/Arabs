@@ -3,84 +3,105 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-  <title>العربيون • الساحة الرئيسية</title>
+  <title>العربيون</title>
   <style>
-    .arb-composer-top { display: flex; align-items: center; gap: 10px; }
-    .arb-composer-av { width: 44px; height: 44px; border-radius: 13px; object-fit: cover; border: 2px solid var(--arb-gold); flex-shrink: 0; }
-    .arb-composer-trigger {
-      flex: 1; background: var(--arb-input-bg); border: 1px solid var(--arb-border);
-      border-radius: 999px; padding: 10px 15px; font-size: 13.5px; font-weight: 700;
-      color: var(--arb-text-muted); cursor: pointer; text-align: right;
+    /* شريط قصص المتواجدين الدائري بستايل تطبيقات الجوال (بدون صندوق ضخم) */
+    .ios-stories-bar {
+      display: flex; align-items: flex-start; gap: 12px;
+      overflow-x: auto; -webkit-overflow-scrolling: touch;
+      padding: 10px 2px 12px 2px; margin-bottom: 4px;
+      border-bottom: 1px solid rgba(28, 28, 30, 0.06);
+      scrollbar-width: none;
     }
-    .arb-composer-quick { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--arb-border-subtle); }
-    .arb-quick-chip {
-      display: flex; align-items: center; justify-content: center; gap: 6px;
-      padding: 8px 4px; border-radius: 11px; background: var(--arb-surface-soft);
-      border: 1px solid var(--arb-border-subtle); color: var(--arb-text); font-size: 12px; font-weight: 800; cursor: pointer;
+    .ios-stories-bar::-webkit-scrollbar { display: none; }
+
+    .ios-story {
+      display: flex; flex-direction: column; align-items: center; width: 62px; flex-shrink: 0; text-decoration: none; cursor: pointer;
     }
-
-    .arb-online-strip { display: flex; gap: 10px; overflow-x: auto; -webkit-overflow-scrolling: touch; padding: 4px 2px; scrollbar-width: none; }
-    .arb-online-strip::-webkit-scrollbar { display: none; }
-    .arb-story-item { display: flex; flex-direction: column; align-items: center; width: 62px; flex-shrink: 0; text-decoration: none; }
-    .arb-story-ring { position: relative; width: 52px; height: 52px; padding: 2.5px; border-radius: 16px; background: linear-gradient(135deg, #f5d061, #10b981); }
-    .arb-story-ring img { width: 100%; height: 100%; border-radius: 13px; object-fit: cover; border: 2px solid #090d16; display: block; }
-    .arb-story-dot { position: absolute; bottom: -2px; left: -2px; width: 12px; height: 12px; border-radius: 50%; background: #10b981; border: 2px solid #090d16; }
-    .arb-story-name { width: 100%; text-align: center; font-size: 10.5px; font-weight: 800; margin-top: 5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-
-    .arb-post-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; margin-bottom: 10px; }
-    .arb-post-author { display: flex; align-items: center; gap: 10px; min-width: 0; flex: 1; }
-    .arb-post-body {
-      background: var(--arb-surface-soft); border: 1px solid var(--arb-border-subtle);
-      border-radius: 14px; padding: 11px 13px; margin: 6px 0 8px 0;
-      font-size: 14px; font-weight: 600; line-height: 1.75; white-space: pre-wrap; word-wrap: break-word;
+    .ios-story-ring {
+      position: relative; width: 56px; height: 56px; padding: 2.5px; border-radius: 50%;
+      background: linear-gradient(145deg, #2c2c2e, #8e8e93);
+      box-shadow: 0 4px 10px rgba(15, 23, 42, 0.08);
     }
-
-    .arb-post-img-1 { width: 100%; max-height: 360px; object-fit: cover; border-radius: 14px; margin: 6px 0; display: block; cursor: pointer; }
-    .arb-photo-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 5px; margin: 6px 0; }
-    .arb-photo-grid.c3 .arb-g-item:first-child { grid-column: span 2; height: 215px; }
-    .arb-g-item { position: relative; height: 160px; border-radius: 12px; overflow: hidden; cursor: pointer; }
-    .arb-g-item img { width: 100%; height: 100%; object-fit: cover; display: block; }
-    .arb-g-more { position: absolute; inset: 0; background: rgba(9,13,22,0.65); color: #f5d061; font-size: 24px; font-weight: 900; display: flex; align-items: center; justify-content: center; }
-
-    .arb-stats-row { display: flex; align-items: center; justify-content: space-between; padding: 6px 4px; font-size: 12px; font-weight: 800; color: var(--arb-text-muted); }
-    .arb-react-stack { display: inline-flex; align-items: center; gap: 2px; }
-
-    .arb-actions-row { position: relative; display: flex; align-items: center; gap: 6px; padding-top: 9px; margin-top: 4px; border-top: 1px solid var(--arb-border-subtle); }
-    .arb-act-btn {
-      flex: 1; display: inline-flex; align-items: center; justify-content: center; gap: 6px;
-      padding: 9px 6px; border-radius: 12px; background: var(--arb-surface-soft);
-      border: 1px solid var(--arb-border-subtle); color: var(--arb-text); font-size: 12.5px; font-weight: 800; cursor: pointer;
+    .ios-story-ring.add-ring {
+      background: rgba(255,255,255,0.9); border: 1.5px dashed #1c1c1e;
+      display: flex; align-items: center; justify-content: center; color: #1c1c1e; font-size: 20px;
     }
-    .arb-act-btn:active { transform: scale(0.96); }
-    .arb-act-btn.reacted { border-color: var(--arb-gold); background: rgba(245, 208, 97, 0.14); }
+    .ios-story-ring img { width: 100%; height: 100%; border-radius: 50%; object-fit: cover; border: 2px solid #ffffff; display: block; }
+    .ios-story-live { position: absolute; bottom: 1px; left: 1px; width: 12px; height: 12px; border-radius: 50%; background: #10b981; border: 2px solid #ffffff; }
+    .ios-story-lbl { width: 100%; text-align: center; font-size: 11px; font-weight: 600; color: #1c1c1e; margin-top: 5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
-    .arb-react-tray {
-      position: absolute; bottom: 50px; right: 0; display: flex; gap: 4px;
-      background: var(--arb-surface-2); border: 1px solid var(--arb-gold);
-      border-radius: 999px; padding: 6px 10px; z-index: 260; box-shadow: 0 12px 30px rgba(0,0,0,0.5);
+    /* كبسولات التصفية السريعة (الكل / صور / شائع) */
+    .ios-filter-row { display: flex; gap: 6px; margin: 10px 0 6px 0; overflow-x: auto; scrollbar-width: none; }
+    .ios-filter-row::-webkit-scrollbar { display: none; }
+    .ios-f-chip {
+      padding: 6px 13px; border-radius: 8px; border: 1px solid rgba(28,28,30,0.08);
+      background: rgba(255,255,255,0.78); color: #6e6e73; font-size: 12px; font-weight: 600;
+      cursor: pointer; white-space: nowrap; box-shadow: 0 2px 5px rgba(15,23,42,0.03);
     }
-    .arb-react-opt { width: 38px; height: 38px; border-radius: 50%; border: none; background: transparent; font-size: 22px; cursor: pointer; transition: transform 0.15s; }
-    .arb-react-opt:active, .arb-react-opt:hover { transform: scale(1.3) translateY(-3px); }
+    .ios-f-chip.active { background: #1c1c1e; color: #ffffff; border-color: #1c1c1e; }
 
-    .arb-menu-wrap { position: relative; }
-    .arb-menu-pop {
-      position: absolute; top: 40px; left: 0; width: 160px;
-      background: var(--arb-surface-2); border: 1px solid var(--arb-border);
-      border-radius: 14px; padding: 6px; z-index: 250; box-shadow: 0 14px 32px rgba(0,0,0,0.45);
+    /* بطاقة المنشور الثلجية Soft 3D */
+    .ios-post {
+      background: rgba(255, 255, 255, 0.86);
+      backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
+      border: 1px solid rgba(255, 255, 255, 0.96);
+      border-radius: 10px;
+      padding: 12px;
+      margin: 10px 0;
+      box-shadow: 0 8px 22px rgba(15, 23, 42, 0.055), inset 0 1px 0 #ffffff;
     }
-    .arb-menu-item { display: flex; align-items: center; gap: 8px; width: 100%; padding: 9px 10px; border: none; background: transparent; color: var(--arb-text); font-size: 12.5px; font-weight: 800; border-radius: 9px; cursor: pointer; text-align: right; }
-    .arb-menu-item:hover { background: var(--arb-surface-soft); }
+    .ios-post-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 10px; }
+    .ios-post-user { display: flex; align-items: center; gap: 9px; min-width: 0; flex: 1; }
+    .ios-post-text { font-size: 14.5px; line-height: 1.7; color: #1c1c1e; margin: 4px 0 8px 0; white-space: pre-wrap; word-wrap: break-word; }
 
-    .arb-comments-wrap { margin-top: 10px; padding-top: 10px; border-top: 1px dashed var(--arb-border); }
-    .arb-com-row { display: flex; align-items: flex-start; gap: 8px; margin: 10px 0; }
-    .arb-com-bubble { flex: 1; background: var(--arb-surface-soft); border: 1px solid var(--arb-border-subtle); border-radius: 14px; padding: 9px 11px; }
-    .arb-com-bar { display: flex; align-items: center; gap: 6px; margin-top: 10px; background: var(--arb-input-bg); border: 1px solid var(--arb-border); border-radius: 999px; padding: 4px 8px; }
-    .arb-com-bar input { flex: 1; border: none; background: transparent; color: var(--arb-text); padding: 7px 4px; outline: none; font-size: 13.5px; min-width: 0; }
+    .ios-media-1 { width: 100%; max-height: 360px; object-fit: cover; border-radius: 8px; display: block; margin: 6px 0; cursor: pointer; }
+    .ios-media-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; margin: 6px 0; }
+    .ios-media-grid.c3 .ios-m-cell:first-child { grid-column: span 2; height: 210px; }
+    .ios-m-cell { position: relative; height: 155px; border-radius: 8px; overflow: hidden; cursor: pointer; }
+    .ios-m-cell img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .ios-m-more { position: absolute; inset: 0; background: rgba(28,28,30,0.58); color: #fff; font-size: 22px; font-weight: 800; display: flex; align-items: center; justify-content: center; }
 
-    .arb-prev-grid { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0; }
-    .arb-prev-item { position: relative; width: 70px; height: 70px; border-radius: 11px; overflow: hidden; border: 1.5px solid var(--arb-gold); }
-    .arb-prev-item img { width: 100%; height: 100%; object-fit: cover; display: block; }
-    .arb-prev-del { position: absolute; top: 2px; left: 2px; width: 20px; height: 20px; border-radius: 50%; background: #e11d48; color: #fff; border: none; font-size: 10px; cursor: pointer; }
+    .ios-stats { display: flex; justify-content: space-between; font-size: 11.5px; color: #6e6e73; font-weight: 600; padding: 4px 2px 6px 2px; }
+    .ios-actions { position: relative; display: flex; gap: 6px; padding-top: 8px; border-top: 1px solid rgba(28,28,30,0.06); }
+    .ios-act-btn {
+      flex: 1; display: inline-flex; align-items: center; justify-content: center; gap: 5px;
+      padding: 8px 4px; border-radius: 8px; border: 1px solid rgba(28,28,30,0.06);
+      background: rgba(245, 247, 250, 0.9); color: #1c1c1e; font-size: 12px; font-weight: 600; cursor: pointer;
+    }
+    .ios-act-btn:active { transform: scale(0.96); }
+    .ios-act-btn.reacted { background: #1c1c1e; color: #ffffff; border-color: #1c1c1e; }
+
+    .ios-tray {
+      position: absolute; bottom: 44px; right: 0; display: flex; gap: 4px;
+      background: rgba(255,255,255,0.98); border: 1px solid rgba(28,28,30,0.1);
+      border-radius: 10px; padding: 5px 8px; z-index: 260; box-shadow: 0 10px 26px rgba(15,23,42,0.14);
+    }
+    .ios-tray button { width: 34px; height: 34px; border: none; background: transparent; font-size: 20px; cursor: pointer; }
+
+    .ios-menu-pop {
+      position: absolute; top: 38px; left: 0; width: 148px;
+      background: rgba(255,255,255,0.98); border: 1px solid rgba(28,28,30,0.08);
+      border-radius: 8px; padding: 5px; z-index: 250; box-shadow: 0 10px 24px rgba(15,23,42,0.12);
+    }
+    .ios-menu-pop button { display: flex; align-items: center; gap: 8px; width: 100%; padding: 8px; border: none; background: transparent; font-size: 12.5px; font-weight: 600; border-radius: 6px; cursor: pointer; text-align: right; color: #1c1c1e; }
+
+    /* زر النشر العائم بستايل التطبيقات (+) */
+    .ios-fab {
+      position: fixed; bottom: calc(74px + env(safe-area-inset-bottom)); left: 16px;
+      width: 50px; height: 50px; border-radius: 12px;
+      background: linear-gradient(180deg, #323234 0%, #1c1c1e 100%);
+      color: #ffffff; border: 1px solid rgba(255,255,255,0.2);
+      font-size: 20px; display: flex; align-items: center; justify-content: center;
+      box-shadow: 0 10px 24px rgba(28,28,30,0.28); cursor: pointer; z-index: 940;
+    }
+    .ios-fab:active { transform: scale(0.92); }
+
+    .ios-com-wrap { margin-top: 10px; padding-top: 8px; border-top: 1px solid rgba(28,28,30,0.06); }
+    .ios-com-item { display: flex; gap: 8px; margin: 8px 0; }
+    .ios-com-bub { flex: 1; background: #f3f5f8; border-radius: 8px; padding: 8px 10px; }
+    .ios-com-bar { display: flex; gap: 6px; margin-top: 8px; }
+    .ios-com-bar input { flex: 1; margin: 0; }
   </style>
 </head>
 <body>
@@ -88,62 +109,45 @@
     <div id="arb-header"></div>
 
     <div id="homeWrap" class="hidden">
-      <!-- صندوق النشر بستايل فيسبوك -->
-      <div class="arb-card">
-        <div class="arb-composer-top">
-          <img id="compAv" src="https://i.imgur.com/3VuCLtW.png" class="arb-composer-av" alt="avatar">
-          <div id="compTrigger" class="arb-composer-trigger" onclick="toggleComposer()">شارك أفكارك مع مجتمع العربيون...</div>
-        </div>
-        <div class="arb-composer-quick">
-          <button type="button" class="arb-quick-chip" onclick="openComposerPhoto()"><i class="fa-solid fa-images" style="color:#10b981;"></i> صورة</button>
-          <button type="button" class="arb-quick-chip" onclick="openComposerEmoji()"><i class="fa-regular fa-face-smile" style="color:#f5d061;"></i> سمايل</button>
-          <button type="button" class="arb-quick-chip" onclick="toggleComposer(true)"><i class="fa-solid fa-feather-pointed" style="color:#38bdf8;"></i> منشور</button>
-        </div>
+      <!-- 1. قصص المتواجدين الدائرية + زر إضافة منشور -->
+      <div class="ios-stories-bar" id="storiesBar"></div>
 
-        <div id="compBody" class="hidden" style="margin-top:10px; padding-top:10px; border-top:1px dashed var(--arb-border);">
-          <textarea id="postText" class="arb-textarea" placeholder="ماذا يخطر ببالك اليوم؟..."></textarea>
-          <div id="compImgsPrev" class="arb-prev-grid hidden"></div>
-          <input type="file" id="postImgFile" accept="image/*" multiple class="hidden" onchange="onPickPostImgs()">
-          <div class="arb-row-between" style="margin-top:8px;">
-            <div class="arb-flex">
-              <button type="button" class="arb-icon-btn" onclick="document.getElementById('postImgFile').click()" title="إرفاق صور"><i class="fa-solid fa-camera"></i></button>
-              <button type="button" class="arb-icon-btn" onclick="addQuickEmoji()" title="إضافة سمايل"><i class="fa-regular fa-face-smile"></i></button>
-            </div>
-            <button type="button" id="publishBtn" class="arb-btn arb-btn-gold" onclick="submitPost()"><i class="fa-solid fa-paper-plane"></i> نشر الآن</button>
-          </div>
-        </div>
+      <!-- 2. فلاتر سريعة -->
+      <div class="ios-filter-row">
+        <button type="button" id="fltAll" class="ios-f-chip active" onclick="setFeedFilter('all')">أحدث المنشورات</button>
+        <button type="button" id="fltImg" class="ios-f-chip" onclick="setFeedFilter('photos')">الصور فقط</button>
+        <a href="leaderboard.html" class="ios-f-chip" style="text-decoration:none;"><i class="fa-solid fa-trophy" style="margin-left:4px;"></i>المتصدرون</a>
+        <a href="members.html" class="ios-f-chip" style="text-decoration:none;"><i class="fa-solid fa-users" style="margin-left:4px;"></i>الأعضاء</a>
       </div>
 
-      <!-- المتواجدون الآن بستايل القصص -->
-      <div class="arb-card">
-        <div class="arb-section-head">
-          <span><i class="fa-solid fa-tower-broadcast" style="margin-left:6px; color:#10b981;"></i> المتواجدون في الديوان</span>
-          <span id="onlineCountPill" style="font-size:11.5px; color:#10b981;">0 متصل</span>
-        </div>
-        <div id="onlineStrip" class="arb-online-strip"></div>
-      </div>
-
-      <!-- المنشورات -->
+      <!-- 3. المنشورات مباشرة -->
       <div id="postsList"></div>
 
-      <!-- التنقل بين الصفحات -->
       <div id="pagerBox" class="arb-card hidden">
         <div class="arb-row-between">
-          <button type="button" id="prevPageBtn" class="arb-btn arb-btn-gold" onclick="movePage(-1)"><i class="fa-solid fa-chevron-right"></i> السابق</button>
-          <span id="pageLabel" style="font-size:12.5px; font-weight:800; color:var(--arb-gold);">صفحة 1</span>
-          <button type="button" id="nextPageBtn" class="arb-btn arb-btn-gold" onclick="movePage(1)">التالي <i class="fa-solid fa-chevron-left"></i></button>
+          <button type="button" id="prevPageBtn" class="arb-btn arb-btn-ghost" onclick="movePage(-1)">السابق</button>
+          <span id="pageLabel" style="font-size:12px; font-weight:700; color:#6e6e73;">صفحة 1</span>
+          <button type="button" id="nextPageBtn" class="arb-btn arb-btn-gold" onclick="movePage(1)">التالي</button>
         </div>
       </div>
     </div>
 
-    <!-- نافذة تعديل المنشور -->
-    <div id="editModal" class="arb-modal-overlay hidden" onclick="closeEditModal()">
+    <!-- زر النشر العائم -->
+    <button type="button" class="ios-fab" onclick="openComposeSheet()" title="منشور جديد"><i class="fa-solid fa-plus"></i></button>
+
+    <!-- نافذة النشر السفلية (iOS Bottom Sheet) -->
+    <div id="composeModal" class="arb-modal-overlay hidden" onclick="closeComposeSheet()">
       <div class="arb-modal-card" onclick="event.stopPropagation()">
-        <div class="arb-modal-head" style="background:linear-gradient(135deg,#f5d061,#c9971c); color:#090d16;"><i class="fa-solid fa-pen-to-square"></i> تعديل المنشور</div>
-        <textarea id="editPostArea" class="arb-textarea"></textarea>
+        <div class="arb-row-between" style="margin-bottom:10px;">
+          <strong style="font-size:15px;">منشور جديد</strong>
+          <button type="button" class="arb-icon-btn" onclick="closeComposeSheet()"><i class="fa-solid fa-xmark"></i></button>
+        </div>
+        <textarea id="postText" class="arb-textarea" placeholder="شارك ما في خاطرك..."></textarea>
+        <div id="compPrev" style="display:flex; flex-wrap:wrap; gap:6px; margin:6px 0;"></div>
+        <input type="file" id="postImgFile" accept="image/*" multiple class="hidden" onchange="onPickImgs()">
         <div class="arb-row-between" style="margin-top:10px;">
-          <button type="button" id="saveEditBtn" class="arb-btn arb-btn-gold" onclick="saveEditPost()"><i class="fa-solid fa-check"></i> حفظ</button>
-          <button type="button" class="arb-btn arb-btn-ghost" onclick="closeEditModal()">إلغاء</button>
+          <button type="button" class="arb-btn arb-btn-ghost" onclick="document.getElementById('postImgFile').click()"><i class="fa-regular fa-image"></i> إرفاق صور</button>
+          <button type="button" id="pubBtn" class="arb-btn arb-btn-gold" onclick="submitPost()"><i class="fa-solid fa-paper-plane"></i> نشر</button>
         </div>
       </div>
     </div>
@@ -153,215 +157,157 @@
 
   <script type="module">
     import ArabiyoonCore from "./core.js";
-    const { ref, set, push, get, update, remove, onValue } = ArabiyoonCore.dbRefs;
+    const { ref, set, push, remove, onValue } = ArabiyoonCore.dbRefs;
     const esc = (s) => ArabiyoonCore.escapeHtml(s);
 
-    let usersMap = {}, onlineSet = new Set(), postsCache = [], pickedFiles = [];
-    let currentPage = 1, PER_PAGE = 6, editingId = null;
+    let usersMap = {}, postsCache = [], pickedFiles = [], feedFilter = "all", currentPage = 1, PER_PAGE = 7;
     const comListeners = {};
 
     ArabiyoonCore.init({
       pageType: "app", activePage: "home",
-      onReady: (p) => {
+      onReady: () => {
         document.getElementById("homeWrap").classList.remove("hidden");
-        if (p && p.avatar) document.getElementById("compAv").src = p.avatar;
-        if (p && p.name) document.getElementById("compTrigger").innerText = `ماذا يخطر ببالك يا ${p.name}؟`;
-        document.addEventListener("click", () => {
-          document.querySelectorAll(".arb-menu-pop, .arb-react-tray").forEach((el) => el.classList.add("hidden"));
-        });
+        document.addEventListener("click", () => document.querySelectorAll(".ios-menu-pop,.ios-tray").forEach((x) => x.classList.add("hidden")));
         onValue(ref(ArabiyoonCore.db, "users"), (s) => { usersMap = s.val() || {}; if (postsCache.length) renderFeed(); });
         onValue(ref(ArabiyoonCore.db, "online"), (s) => {
-          onlineSet = new Set();
-          const strip = document.getElementById("onlineStrip");
-          let cnt = 0, html = "";
+          let html = `<div class="ios-story" onclick="openComposeSheet()"><div class="ios-story-ring add-ring"><i class="fa-solid fa-plus"></i></div><span class="ios-story-lbl">انشر الآن</span></div>`;
           if (s.exists()) s.forEach((ch) => {
             const u = ch.val(); if (!u) return;
-            onlineSet.add(u.uid || ch.key); cnt++;
             const live = usersMap[u.uid] || {};
-            html += `
-              <a href="profile.html?uid=${u.uid}" class="arb-story-item">
-                <div class="arb-story-ring ${ArabiyoonCore.getVipFrameClass(live)}">
-                  ${ArabiyoonCore.renderVipCrown(live)}
-                  <img src="${live.avatar || u.avatar || ArabiyoonCore.DEFAULT_AVATAR}" alt="av">
-                  <span class="arb-story-dot"></span>
-                </div>
-                <span class="arb-story-name" style="${ArabiyoonCore.getCustomNameStyle(live)}">${esc(live.name || u.name || "عضو")}</span>
-              </a>`;
+            html += `<a href="profile.html?uid=${u.uid}" class="ios-story"><div class="ios-story-ring ${ArabiyoonCore.getVipFrameClass(live)}">${ArabiyoonCore.renderVipCrown(live)}<img src="${live.avatar || u.avatar || ArabiyoonCore.DEFAULT_AVATAR}"><span class="ios-story-live"></span></div><span class="ios-story-lbl" style="${ArabiyoonCore.getCustomNameStyle(live)}">${esc(live.name || u.name || "عضو")}</span></a>`;
           });
-          document.getElementById("onlineCountPill").innerText = `${cnt} متصل`;
-          strip.innerHTML = html || `<div class="arb-info-note" style="width:100%;">لا يوجد متصلون حالياً</div>`;
+          document.getElementById("storiesBar").innerHTML = html;
         });
         onValue(ref(ArabiyoonCore.db, "posts"), (s) => {
           postsCache = [];
-          if (s.exists()) s.forEach((c) => { const v = c.val(); if (v && typeof v === "object") postsCache.push({ id: c.key, ...v }); });
+          if (s.exists()) s.forEach((c) => { const v = c.val(); if (v) postsCache.push({ id: c.key, ...v }); });
           postsCache.sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0));
           renderFeed();
         });
       }
     });
 
-    window.toggleComposer = (forceOpen) => {
-      const b = document.getElementById("compBody");
-      if (forceOpen) b.classList.remove("hidden"); else b.classList.toggle("hidden");
-      if (!b.classList.contains("hidden")) document.getElementById("postText").focus();
+    window.openComposeSheet = () => { document.getElementById("composeModal").classList.remove("hidden"); document.getElementById("postText").focus(); };
+    window.closeComposeSheet = () => document.getElementById("composeModal").classList.add("hidden");
+    window.setFeedFilter = (f) => {
+      feedFilter = f; currentPage = 1;
+      document.getElementById("fltAll").classList.toggle("active", f === "all");
+      document.getElementById("fltImg").classList.toggle("active", f === "photos");
+      renderFeed();
     };
-    window.openComposerPhoto = () => { toggleComposer(true); document.getElementById("postImgFile").click(); };
-    window.openComposerEmoji = () => { toggleComposer(true); addQuickEmoji(); };
-    window.addQuickEmoji = () => {
-      const em = ["👑", "❤️", "🔥", "🌹", "✨", "😊", "🎉", "💎"];
-      document.getElementById("postText").value += " " + em[Math.floor(Math.random() * em.length)] + " ";
-    };
-    window.onPickPostImgs = () => {
-      const files = Array.from(document.getElementById("postImgFile").files || []);
-      files.forEach((f) => {
+
+    window.onPickImgs = () => {
+      Array.from(document.getElementById("postImgFile").files || []).forEach((f) => {
         if (!f.type.startsWith("image/")) return;
         const r = new FileReader();
-        r.onload = (e) => { pickedFiles.push({ file: f, url: e.target.result }); renderPrev(); };
+        r.onload = (e) => { pickedFiles.push({ file: f, url: e.target.result }); drawPrev(); };
         r.readAsDataURL(f);
       });
       document.getElementById("postImgFile").value = "";
     };
-    function renderPrev() {
-      const box = document.getElementById("compImgsPrev");
-      if (!pickedFiles.length) { box.classList.add("hidden"); box.innerHTML = ""; return; }
-      box.classList.remove("hidden");
-      box.innerHTML = pickedFiles.map((it, idx) => `<div class="arb-prev-item"><img src="${it.url}"><button type="button" class="arb-prev-del" onclick="removePicked(${idx})">×</button></div>`).join("");
+    function drawPrev() {
+      document.getElementById("compPrev").innerHTML = pickedFiles.map((it, i) => `<div style="position:relative; width:64px; height:64px; border-radius:8px; overflow:hidden;"><img src="${it.url}" style="width:100%; height:100%; object-fit:cover;"><button type="button" onclick="rmPick(${i})" style="position:absolute; top:2px; left:2px; width:18px; height:18px; border-radius:50%; border:none; background:#e11d48; color:#fff; font-size:10px;">×</button></div>`).join("");
     }
-    window.removePicked = (i) => { pickedFiles.splice(i, 1); renderPrev(); };
+    window.rmPick = (i) => { pickedFiles.splice(i, 1); drawPrev(); };
 
     window.submitPost = async () => {
       const txt = document.getElementById("postText").value.trim();
-      if (!txt && !pickedFiles.length) return ArabiyoonCore.showToast("اكتب نصاً أو أرفق صورة للنشر");
-      const btn = document.getElementById("publishBtn");
-      btn.disabled = true; btn.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i> جاري النشر...`;
+      if (!txt && !pickedFiles.length) return ArabiyoonCore.showToast("اكتب نصاً أو أرفق صورة");
+      const btn = document.getElementById("pubBtn"); btn.disabled = true; btn.innerText = "جاري النشر...";
       try {
         const urls = [];
         for (const it of pickedFiles) urls.push(await ArabiyoonCore.uploadImage(it.file));
         const pRef = push(ref(ArabiyoonCore.db, "posts"));
-        await set(pRef, {
-          id: pRef.key, text: txt, images: urls, imageUrl: urls[0] || "",
-          authorUid: ArabiyoonCore.currentUser.uid,
-          authorName: ArabiyoonCore.userProfile.name,
-          authorAvatar: ArabiyoonCore.userProfile.avatar || ArabiyoonCore.DEFAULT_AVATAR,
-          authorRank: ArabiyoonCore.userProfile.rank || "عضو",
-          timestamp: Date.now()
-        });
-        document.getElementById("postText").value = "";
-        pickedFiles = []; renderPrev();
-        document.getElementById("compBody").classList.add("hidden");
-        currentPage = 1;
+        await set(pRef, { id: pRef.key, text: txt, images: urls, imageUrl: urls[0] || "", authorUid: ArabiyoonCore.currentUser.uid, authorName: ArabiyoonCore.userProfile.name, authorAvatar: ArabiyoonCore.userProfile.avatar, authorRank: ArabiyoonCore.userProfile.rank || "عضو", timestamp: Date.now() });
+        document.getElementById("postText").value = ""; pickedFiles = []; drawPrev(); closeComposeSheet();
         await ArabiyoonCore.addPoints(15);
-        ArabiyoonCore.showToast("تم نشر منشورك بنجاح (+15 نقطة) ✓");
+        ArabiyoonCore.showToast("تم النشر (+15 نقطة) ✓");
       } catch (e) { ArabiyoonCore.showToast("خطأ: " + e.message); }
-      finally { btn.disabled = false; btn.innerHTML = `<i class="fa-solid fa-paper-plane"></i> نشر الآن`; }
+      finally { btn.disabled = false; btn.innerHTML = `<i class="fa-solid fa-paper-plane"></i> نشر`; }
     };
 
-    function getImgs(p) {
-      if (Array.isArray(p.images) && p.images.length) return p.images.filter(Boolean);
-      return p.imageUrl ? [p.imageUrl] : [];
-    }
-
-    function buildGrid(p, liveU) {
-      const imgs = getImgs(p);
-      const cls = ArabiyoonCore.getVipPhotoClass(liveU);
-      if (!imgs.length) return "";
-      if (imgs.length === 1) return `<img src="${imgs[0]}" class="arb-post-img-1 ${cls}" onclick="zoomImg(this)" loading="lazy">`;
-      const show = imgs.slice(0, 4), extra = imgs.length - 4;
-      return `<div class="arb-photo-grid ${show.length===3?'c3':''}">${show.map((u, idx) => `
-        <div class="arb-g-item ${cls}">
-          <img src="${u}" onclick="zoomImg(this)" loading="lazy">
-          ${idx===3 && extra>0 ? `<div class="arb-g-more" onclick="zoomImg(this.previousElementSibling)">+${extra}</div>` : ""}
-        </div>`).join("")}</div>`;
-    }
-
+    const getImgs = (p) => (Array.isArray(p.images) && p.images.length) ? p.images.filter(Boolean) : (p.imageUrl ? [p.imageUrl] : []);
     window.zoomImg = (el) => { el.classList.toggle("arb-zoom-img"); document.body.style.overflow = el.classList.contains("arb-zoom-img") ? "hidden" : "auto"; };
-    window.toggleMenu = (e, id) => { e.stopPropagation(); const m = document.getElementById("pm_" + id); document.querySelectorAll(".arb-menu-pop,.arb-react-tray").forEach((x) => { if (x !== m) x.classList.add("hidden"); }); if (m) m.classList.toggle("hidden"); };
-    window.toggleTray = (e, id) => { e.stopPropagation(); const t = document.getElementById("rt_" + id); document.querySelectorAll(".arb-react-tray,.arb-menu-pop").forEach((x) => { if (x !== t) x.classList.add("hidden"); }); if (t) t.classList.toggle("hidden"); };
+    window.togM = (e, id) => { e.stopPropagation(); const m = document.getElementById("m_" + id); document.querySelectorAll(".ios-menu-pop,.ios-tray").forEach((x) => { if (x !== m) x.classList.add("hidden"); }); if (m) m.classList.toggle("hidden"); };
+    window.togT = (e, id) => { e.stopPropagation(); const t = document.getElementById("t_" + id); document.querySelectorAll(".ios-tray,.ios-menu-pop").forEach((x) => { if (x !== t) x.classList.add("hidden"); }); if (t) t.classList.toggle("hidden"); };
 
     function renderFeed() {
       const box = document.getElementById("postsList");
       const pager = document.getElementById("pagerBox");
-      if (!postsCache.length) { pager.classList.add("hidden"); box.innerHTML = `<div class="arb-card arb-info-note">لا توجد منشورات بعد، كن أول من ينشر في العربيون!</div>`; return; }
+      let filtered = postsCache;
+      if (feedFilter === "photos") filtered = postsCache.filter((p) => getImgs(p).length > 0);
+      if (!filtered.length) { pager.classList.add("hidden"); box.innerHTML = `<div class="arb-card arb-info-note">لا توجد منشورات بعد</div>`; return; }
 
-      const totalPages = Math.max(1, Math.ceil(postsCache.length / PER_PAGE));
+      const totalPages = Math.max(1, Math.ceil(filtered.length / PER_PAGE));
       if (currentPage > totalPages) currentPage = totalPages;
-      const items = postsCache.slice((currentPage - 1) * PER_PAGE, currentPage * PER_PAGE);
-      const myUid = ArabiyoonCore.currentUser.uid;
-      const canMod = ArabiyoonCore.isStaff();
+      const items = filtered.slice((currentPage - 1) * PER_PAGE, currentPage * PER_PAGE);
+      const myUid = ArabiyoonCore.currentUser.uid, canMod = ArabiyoonCore.isStaff();
 
       box.innerHTML = items.map((p) => {
-        const liveU = usersMap[p.authorUid] || {};
-        const name = liveU.name || p.authorName || "عضو";
-        const av = liveU.avatar || p.authorAvatar || ArabiyoonCore.DEFAULT_AVATAR;
-        const rank = p.authorUid === ArabiyoonCore.ADMIN_UID ? (liveU.rank || "المؤسس") : (liveU.rank || p.authorRank || "عضو");
-        const likes = p.likes || {};
-        const lKeys = Object.keys(likes);
+        const live = usersMap[p.authorUid] || {};
+        const name = live.name || p.authorName || "عضو";
+        const av = live.avatar || p.authorAvatar || ArabiyoonCore.DEFAULT_AVATAR;
+        const imgs = getImgs(p);
+        const mediaHtml = imgs.length === 1
+          ? `<img src="${imgs[0]}" class="ios-media-1 ${ArabiyoonCore.getVipPhotoClass(live)}" onclick="zoomImg(this)" loading="lazy">`
+          : (imgs.length > 1 ? `<div class="ios-media-grid ${imgs.length===3?'c3':''}">${imgs.slice(0,4).map((u,i)=>`<div class="ios-m-cell"><img src="${u}" onclick="zoomImg(this)" loading="lazy">${i===3&&imgs.length>4?`<div class="ios-m-more">+${imgs.length-4}</div>`:""}</div>`).join("")}</div>` : "");
+        const likes = p.likes || {}, lKeys = Object.keys(likes);
         const myR = likes[myUid] ? (ArabiyoonCore.REACTIONS[likes[myUid]] || ArabiyoonCore.REACTIONS.love) : null;
-        const topEmojis = [...new Set(lKeys.map((k) => (ArabiyoonCore.REACTIONS[likes[k]] || ArabiyoonCore.REACTIONS.love).emoji))].slice(0, 3).join("");
+        const topE = [...new Set(lKeys.map((k) => (ArabiyoonCore.REACTIONS[likes[k]] || ArabiyoonCore.REACTIONS.love).emoji))].slice(0,3).join("");
         const cCnt = p.comments ? Object.keys(p.comments).length : 0;
-        const isOwner = p.authorUid === myUid;
+        const isOwn = p.authorUid === myUid;
 
         return `
-          <div class="arb-card ${ArabiyoonCore.getVipCardClass(liveU)}" id="post_${p.id}">
-            <div class="arb-post-head">
-              <div class="arb-post-author">
-                <a href="profile.html?uid=${p.authorUid}" class="arb-av-frame ${ArabiyoonCore.getVipFrameClass(liveU)}">
-                  ${ArabiyoonCore.renderVipCrown(liveU)}
-                  <img src="${av}" alt="av">
-                  ${ArabiyoonCore.renderLevelBadge(liveU.points)}
+          <article class="ios-post ${ArabiyoonCore.getVipCardClass(live)}">
+            <div class="ios-post-head">
+              <div class="ios-post-user">
+                <a href="profile.html?uid=${p.authorUid}" class="arb-av-frame ${ArabiyoonCore.getVipFrameClass(live)}">
+                  ${ArabiyoonCore.renderVipCrown(live)}
+                  <img src="${av}">
+                  ${ArabiyoonCore.renderLevelBadge(live.points)}
                 </a>
-                <div style="min-width:0; flex:1;">
-                  <div style="display:flex; align-items:center; flex-wrap:wrap; gap:5px;">
-                    <a href="profile.html?uid=${p.authorUid}" style="font-size:14.5px; font-weight:900; text-decoration:none; ${ArabiyoonCore.getCustomNameStyle(liveU)}">${esc(name)}</a>
-                    ${ArabiyoonCore.renderVipBadge(liveU)}
-                    <span class="arb-rank ${ArabiyoonCore.getRankClass(rank)}">${esc(rank)}</span>
+                <div style="min-width:0;">
+                  <div style="display:flex; align-items:center; gap:4px; flex-wrap:wrap;">
+                    <a href="profile.html?uid=${p.authorUid}" style="font-size:14px; font-weight:700; text-decoration:none; ${ArabiyoonCore.getCustomNameStyle(live)}">${esc(name)}</a>
+                    ${ArabiyoonCore.renderVipBadge(live)}
                   </div>
-                  <div style="font-size:11px; color:var(--arb-text-muted); margin-top:2px; font-weight:700;">
-                    <i class="fa-regular fa-clock"></i> ${ArabiyoonCore.formatRelativeTime(p.timestamp)} ${p.edited ? "• (معدّل)" : ""}
-                  </div>
+                  <div style="font-size:11px; color:#8e8e93;">${ArabiyoonCore.formatRelativeTime(p.timestamp)}</div>
                 </div>
               </div>
-              <div class="arb-menu-wrap">
-                <button type="button" class="arb-icon-btn" onclick="toggleMenu(event,'${p.id}')"><i class="fa-solid fa-ellipsis"></i></button>
-                <div id="pm_${p.id}" class="arb-menu-pop hidden" onclick="event.stopPropagation()">
-                  ${(isOwner || ArabiyoonCore.isAdmin()) ? `<button type="button" class="arb-menu-item" onclick="openEditModal('${p.id}')"><i class="fa-solid fa-pen" style="color:var(--arb-gold);"></i> تعديل</button>` : ""}
-                  ${(isOwner || canMod) ? `<button type="button" class="arb-menu-item" style="color:var(--arb-crimson);" onclick="delPost('${p.id}')"><i class="fa-solid fa-trash"></i> حذف</button>` : ""}
-                  ${!isOwner ? `<button type="button" class="arb-menu-item" style="color:var(--arb-crimson);" onclick="repPost('${p.id}')"><i class="fa-solid fa-flag"></i> إبلاغ</button>` : ""}
+              <div style="position:relative;">
+                <button type="button" class="arb-icon-btn" onclick="togM(event,'${p.id}')"><i class="fa-solid fa-ellipsis"></i></button>
+                <div id="m_${p.id}" class="ios-menu-pop hidden" onclick="event.stopPropagation()">
+                  ${(isOwn || canMod) ? `<button type="button" style="color:var(--arb-crimson);" onclick="delP('${p.id}')"><i class="fa-solid fa-trash"></i> حذف</button>` : ""}
+                  ${!isOwn ? `<button type="button" style="color:var(--arb-crimson);" onclick="repP('${p.id}')"><i class="fa-solid fa-flag"></i> إبلاغ</button>` : ""}
                 </div>
               </div>
             </div>
 
-            ${p.text ? `<div class="arb-post-body ${ArabiyoonCore.getVipTextClass(liveU)}">${esc(p.text)}</div>` : ""}
-            ${buildGrid(p, liveU)}
+            ${p.text ? `<div class="ios-post-text">${esc(p.text)}</div>` : ""}
+            ${mediaHtml}
 
-            ${(lKeys.length || cCnt) ? `
-              <div class="arb-stats-row">
-                <span class="arb-react-stack">${topEmojis} ${lKeys.length ? lKeys.length : ""}</span>
-                <span style="cursor:pointer;" onclick="toggleComs('${p.id}')">${cCnt ? cCnt + " تعليق" : ""}</span>
-              </div>` : ""}
+            ${(lKeys.length || cCnt) ? `<div class="ios-stats"><span>${topE} ${lKeys.length||""}</span><span style="cursor:pointer;" onclick="togCom('${p.id}')">${cCnt ? cCnt + " تعليق" : ""}</span></div>` : ""}
 
-            <div class="arb-actions-row">
-              <div style="position:relative; flex:1.3; display:flex; gap:4px;">
-                <button type="button" class="arb-act-btn ${myR?'reacted':''}" style="${myR?'color:'+myR.color:''}" onclick="reactPost('${p.id}','${p.authorUid}','${myR?'':'love'}')">
-                  ${myR ? `${myR.emoji} ${myR.label}` : `<i class="fa-regular fa-thumbs-up"></i> أعجبني`}
-                </button>
-                <button type="button" class="arb-act-btn" style="flex:none; width:36px;" onclick="toggleTray(event,'${p.id}')">😊</button>
-                <div id="rt_${p.id}" class="arb-react-tray hidden" onclick="event.stopPropagation()">
-                  ${Object.values(ArabiyoonCore.REACTIONS).map((r) => `<button type="button" class="arb-react-opt" onclick="reactPost('${p.id}','${p.authorUid}','${r.key}')">${r.emoji}</button>`).join("")}
+            <div class="ios-actions">
+              <div style="position:relative; flex:1.25; display:flex; gap:4px;">
+                <button type="button" class="ios-act-btn ${myR?'reacted':''}" onclick="reactP('${p.id}','${p.authorUid}','${myR?'':'love'}')">${myR ? `${myR.emoji} ${myR.label}` : `<i class="fa-regular fa-heart"></i> إعجاب`}</button>
+                <button type="button" class="ios-act-btn" style="flex:none; width:34px;" onclick="togT(event,'${p.id}')">😊</button>
+                <div id="t_${p.id}" class="ios-tray hidden" onclick="event.stopPropagation()">
+                  ${Object.values(ArabiyoonCore.REACTIONS).map((r) => `<button type="button" onclick="reactP('${p.id}','${p.authorUid}','${r.key}')">${r.emoji}</button>`).join("")}
                 </div>
               </div>
-              <button type="button" class="arb-act-btn" onclick="toggleComs('${p.id}')"><i class="fa-regular fa-comment"></i> تعليق</button>
-              <button type="button" class="arb-act-btn" onclick="sharePost('${p.id}')"><i class="fa-solid fa-share"></i> مشاركة</button>
+              <button type="button" class="ios-act-btn" onclick="togCom('${p.id}')"><i class="fa-regular fa-comment"></i> تعليق</button>
+              <button type="button" class="ios-act-btn" onclick="shareP('${p.id}')"><i class="fa-solid fa-share"></i> مشاركة</button>
             </div>
 
-            <div id="cb_${p.id}" class="arb-comments-wrap hidden">
+            <div id="cb_${p.id}" class="ios-com-wrap hidden">
               <div id="cl_${p.id}"></div>
-              <div class="arb-com-bar">
-                <input type="text" id="ci_${p.id}" placeholder="اكتب تعليقاً..." onkeydown="if(event.key==='Enter')sendCom('${p.id}','${p.authorUid}')">
-                <button type="button" class="arb-btn arb-btn-gold" style="padding:7px 12px; border-radius:999px;" onclick="sendCom('${p.id}','${p.authorUid}')"><i class="fa-solid fa-paper-plane"></i></button>
+              <div class="ios-com-bar">
+                <input type="text" id="ci_${p.id}" class="arb-input" placeholder="اكتب تعليقاً..." onkeydown="if(event.key==='Enter')sendC('${p.id}','${p.authorUid}')">
+                <button type="button" class="arb-btn arb-btn-gold" onclick="sendC('${p.id}','${p.authorUid}')"><i class="fa-solid fa-paper-plane"></i></button>
               </div>
             </div>
-          </div>`;
+          </article>`;
       }).join("");
 
       pager.classList.remove("hidden");
@@ -370,75 +316,44 @@
       document.getElementById("nextPageBtn").disabled = currentPage >= totalPages;
     }
 
-    window.movePage = (step) => { currentPage += step; renderFeed(); window.scrollTo({ top: 0, behavior: "smooth" }); };
-    window.reactPost = async (pid, aUid, rKey) => {
-      const t = document.getElementById("rt_" + pid); if (t) t.classList.add("hidden");
+    window.movePage = (s) => { currentPage += s; renderFeed(); window.scrollTo({ top: 0, behavior: "smooth" }); };
+    window.reactP = async (pid, aUid, rKey) => {
+      const t = document.getElementById("t_" + pid); if (t) t.classList.add("hidden");
       const rRef = ref(ArabiyoonCore.db, `posts/${pid}/likes/${ArabiyoonCore.currentUser.uid}`);
       if (!rKey) await remove(rRef);
-      else {
-        await set(rRef, rKey);
-        const rObj = ArabiyoonCore.REACTIONS[rKey] || ArabiyoonCore.REACTIONS.love;
-        await ArabiyoonCore.sendNotification(aUid, "like", `تفاعل ${ArabiyoonCore.userProfile.name} (${rObj.emoji}) مع منشورك`, `index.html`);
-      }
+      else { await set(rRef, rKey); await ArabiyoonCore.sendNotification(aUid, "like", `تفاعل ${ArabiyoonCore.userProfile.name} مع منشورك`, "index.html"); }
     };
-    window.sharePost = async (pid) => {
-      const p = postsCache.find((x) => x.id === pid); if (!p || !confirm("مشاركة هذا المنشور؟")) return;
+    window.shareP = async (pid) => {
+      const p = postsCache.find((x) => x.id === pid); if (!p || !confirm("مشاركة المنشور؟")) return;
       const nRef = push(ref(ArabiyoonCore.db, "posts"));
-      await set(nRef, { id: nRef.key, text: `مشاركة من (${p.authorName}):\n${p.text || ""}`, images: getImgs(p), imageUrl: getImgs(p)[0] || "", authorUid: ArabiyoonCore.currentUser.uid, authorName: ArabiyoonCore.userProfile.name, authorAvatar: ArabiyoonCore.userProfile.avatar, authorRank: ArabiyoonCore.userProfile.rank || "عضو", timestamp: Date.now() });
+      await set(nRef, { id: nRef.key, text: `مشاركة من (${p.authorName}):\n${p.text||""}`, images: getImgs(p), imageUrl: getImgs(p)[0]||"", authorUid: ArabiyoonCore.currentUser.uid, authorName: ArabiyoonCore.userProfile.name, authorAvatar: ArabiyoonCore.userProfile.avatar, timestamp: Date.now() });
       ArabiyoonCore.showToast("تمت المشاركة ✓");
     };
-    window.delPost = async (pid) => { if (confirm("حذف المنشور نهائياً؟")) { await remove(ref(ArabiyoonCore.db, "posts/" + pid)); ArabiyoonCore.showToast("تم الحذف ✓"); } };
-    window.repPost = (pid) => { const p = postsCache.find((x) => x.id === pid); if (p) ArabiyoonCore.openReportModal("منشور", pid, p.authorUid, p.authorName, p.text, "index.html"); };
-    window.openEditModal = (pid) => { const p = postsCache.find((x) => x.id === pid); if (!p) return; editingId = pid; document.getElementById("editPostArea").value = p.text || ""; document.getElementById("editModal").classList.remove("hidden"); };
-    window.closeEditModal = () => { editingId = null; document.getElementById("editModal").classList.add("hidden"); };
-    window.saveEditPost = async () => {
-      if (!editingId) return;
-      await update(ref(ArabiyoonCore.db, "posts/" + editingId), { text: document.getElementById("editPostArea").value.trim(), edited: true });
-      ArabiyoonCore.showToast("تم التعديل ✓"); closeEditModal();
-    };
-    window.toggleComs = (pid) => {
+    window.delP = async (pid) => { if (confirm("حذف المنشور؟")) await remove(ref(ArabiyoonCore.db, "posts/" + pid)); };
+    window.repP = (pid) => { const p = postsCache.find((x) => x.id === pid); if (p) ArabiyoonCore.openReportModal("منشور", pid, p.authorUid, p.authorName, p.text, "index.html"); };
+    window.togCom = (pid) => {
       const b = document.getElementById("cb_" + pid); b.classList.toggle("hidden");
       if (!b.classList.contains("hidden") && !comListeners[pid]) {
         comListeners[pid] = onValue(ref(ArabiyoonCore.db, `posts/${pid}/comments`), (s) => {
           const list = document.getElementById("cl_" + pid); if (!list) return;
           if (!s.exists()) { list.innerHTML = `<div class="arb-info-note">لا توجد تعليقات بعد</div>`; return; }
-          const myUid = ArabiyoonCore.currentUser.uid, canMod = ArabiyoonCore.isStaff();
           let h = "";
           s.forEach((ch) => {
             const c = ch.val(); if (!c) return;
             const live = usersMap[c.authorUid] || {};
-            const canDel = c.authorUid === myUid || canMod;
-            h += `
-              <div class="arb-com-row">
-                <a href="profile.html?uid=${c.authorUid}" class="arb-av-frame ${ArabiyoonCore.getVipFrameClass(live)}" style="width:36px; height:36px;">
-                  <img src="${live.avatar || c.authorAvatar || ArabiyoonCore.DEFAULT_AVATAR}">
-                </a>
-                <div class="arb-com-bubble">
-                  <div class="arb-row-between">
-                    <div>
-                      <a href="profile.html?uid=${c.authorUid}" style="font-size:12.5px; font-weight:900; text-decoration:none; ${ArabiyoonCore.getCustomNameStyle(live)}">${esc(live.name || c.authorName || "عضو")}</a>
-                      ${ArabiyoonCore.renderVipBadge(live)}
-                    </div>
-                    ${canDel ? `<span style="color:var(--arb-crimson); font-size:11px; cursor:pointer; font-weight:800;" onclick="delCom('${pid}','${ch.key}')">حذف</span>` : ""}
-                  </div>
-                  <div style="font-size:13px; margin-top:4px; line-height:1.55;">${esc(c.text)}</div>
-                  <div style="font-size:10px; color:var(--arb-text-muted); margin-top:4px;">${ArabiyoonCore.formatRelativeTime(c.timestamp)}</div>
-                </div>
-              </div>`;
+            h += `<div class="ios-com-item"><img src="${live.avatar || c.authorAvatar || ArabiyoonCore.DEFAULT_AVATAR}" style="width:32px; height:32px; border-radius:8px; object-fit:cover;"><div class="ios-com-bub"><div class="arb-row-between"><strong style="font-size:12.5px; ${ArabiyoonCore.getCustomNameStyle(live)}">${esc(live.name || c.authorName || "عضو")}</strong><span style="font-size:10px; color:#8e8e93;">${ArabiyoonCore.formatRelativeTime(c.timestamp)}</span></div><div style="font-size:13px; margin-top:2px;">${esc(c.text)}</div></div></div>`;
           });
           list.innerHTML = h;
         });
       }
     };
-    window.sendCom = async (pid, aUid) => {
-      const inp = document.getElementById("ci_" + pid); const txt = (inp.value || "").trim(); if (!txt) return;
+    window.sendC = async (pid, aUid) => {
+      const inp = document.getElementById("ci_" + pid), txt = inp.value.trim(); if (!txt) return;
       const cRef = push(ref(ArabiyoonCore.db, `posts/${pid}/comments`));
       await set(cRef, { id: cRef.key, authorUid: ArabiyoonCore.currentUser.uid, authorName: ArabiyoonCore.userProfile.name, authorAvatar: ArabiyoonCore.userProfile.avatar, text: txt, timestamp: Date.now() });
-      inp.value = "";
-      await ArabiyoonCore.addPoints(5);
+      inp.value = ""; await ArabiyoonCore.addPoints(5);
       await ArabiyoonCore.sendNotification(aUid, "comment", `علق ${ArabiyoonCore.userProfile.name} على منشورك`, "index.html");
     };
-    window.delCom = async (pid, cid) => { if (confirm("حذف التعليق؟")) await remove(ref(ArabiyoonCore.db, `posts/${pid}/comments/${cid}`)); };
   </script>
 </body>
 </html>
