@@ -262,8 +262,14 @@ const ArabiyoonCore = {
     const s = document.createElement("div"); s.id = "arbSplash"; s.className = "arb-splash";
     s.innerHTML = `<div class="arb-splash-box"><div class="arb-splash-name">العربيون</div><div class="arb-splash-sub">جاري التحميل...</div></div>`;
     document.body.appendChild(s);
+    clearTimeout(this._splashFailsafe);
+    this._splashFailsafe = setTimeout(() => this.hideSplash(), 4000);
   },
-  hideSplash: function () { const s = document.getElementById("arbSplash"); if (s) { s.style.opacity = "0"; setTimeout(() => s.remove(), 220); } },
+  hideSplash: function () {
+    clearTimeout(this._splashFailsafe);
+    const s = document.getElementById("arbSplash");
+    if (s) { s.style.opacity = "0"; setTimeout(() => { if (s && s.parentNode) s.remove(); }, 220); }
+  },
   setupPwa: function () {
     document.documentElement.dir = "rtl"; document.documentElement.lang = "ar";
     if (!document.getElementById("arb-manifest")) { const m = document.createElement("link"); m.id = "arb-manifest"; m.rel = "manifest"; m.href = "manifest.json"; document.head.appendChild(m); }
@@ -536,14 +542,14 @@ const ArabiyoonCore = {
 
   startCoreBadgesListeners: function () {
     const myUid = this.currentUser.uid;
-    onValue(ref(db, "siteSettings/announcement"), (s) => { this._pinnedAnnouncementData = s.exists() ? s.val() : null; this.updateHeaderBadgesUI(); });
-    onValue(ref(db, "friends/" + myUid), (s) => { let c = 0; if (s.exists()) s.forEach((ch) => { const v = ch.val(); if (v && v.status === "pending_received") c++; }); this._pendingFriendReqCount = c; this.updateHeaderBadgesUI(); });
-    onValue(ref(db, "notifications/" + myUid), (s) => { let c = 0; if (s.exists()) s.forEach((ch) => { const v = ch.val(); if (v && !v.read) c++; }); this._unreadNotifCount = c; this.updateHeaderBadgesUI(); });
+    onValue(ref(db, "siteSettings/announcement"), (s) => { this._pinnedAnnouncementData = s.exists() ? s.val() : null; this.updateHeaderBadgesUI(); }, () => {});
+    onValue(ref(db, "friends/" + myUid), (s) => { let c = 0; if (s.exists()) s.forEach((ch) => { const v = ch.val(); if (v && v.status === "pending_received") c++; }); this._pendingFriendReqCount = c; this.updateHeaderBadgesUI(); }, () => {});
+    onValue(ref(db, "notifications/" + myUid), (s) => { let c = 0; if (s.exists()) s.forEach((ch) => { const v = ch.val(); if (v && !v.read) c++; }); this._unreadNotifCount = c; this.updateHeaderBadgesUI(); }, () => {});
     onValue(ref(db, "privateMessages"), (s) => {
       let c = 0;
       if (s.exists()) s.forEach((r) => { if ((r.key || "").split("_").includes(myUid)) r.forEach((m) => { const v = m.val(); if (v && v.senderUid !== myUid && !v.read) c++; }); });
       this._unreadMsgCount = c; this.updateHeaderBadgesUI();
-    });
+    }, () => {});
   },
 
   register: async function (name, email, password, gender, avatarFile) {
@@ -571,7 +577,11 @@ const ArabiyoonCore = {
       this.isRegistering = false; window.location.replace("index.html");
     } catch (e) { this.isRegistering = false; throw e; }
   },
-  logout: async function () { if (this.currentUser) await remove(ref(db, "online/" + this.currentUser.uid)); await signOut(auth); window.location.replace("sign-in.html"); },
+  logout: async function () {
+    try { if (this.currentUser) await remove(ref(db, "online/" + this.currentUser.uid)); } catch (e) {}
+    await signOut(auth);
+    window.location.replace("sign-in.html");
+  },
 
   init: function (options) {
     const pageType = (options && options.pageType) || "app";
@@ -587,22 +597,47 @@ const ArabiyoonCore = {
       if (user) {
         if (pageType === "auth") { window.location.replace("index.html"); return; }
         this.currentUser = user;
-        const snap = await get(ref(db, "users/" + user.uid));
-        if (snap.exists()) {
-          this.userProfile = snap.val();
-          if (user.uid === ADMIN_UID && !this.userProfile.rank) { this.userProfile.rank = "المؤسس"; await update(ref(db, "users/" + user.uid), { rank: "المؤسس" }); }
-        } else {
-          const newName = user.displayName || (user.email ? user.email.split("@")[0] : "عضو");
-          this.userProfile = { uid: user.uid, name: newName, email: user.email || "", gender: "ذكر", avatar: user.photoURL || DEFAULT_AVATAR, coverUrl: "", bio: "مرحباً بكم في منصة العربيون", city: "العراق", rank: user.uid === ADMIN_UID ? "المؤسس" : "عضو جديد", points: 0, banned: false, createdAt: Date.now() };
-          await set(ref(db, "users/" + user.uid), this.userProfile);
-          await this.sendWelcomeMessageFromAdmin(user.uid, newName);
+        const fallbackName = user.displayName || (user.email ? user.email.split("@")[0] : "عضو");
+        const defaultProfile = {
+          uid: user.uid, name: fallbackName, email: user.email || "", gender: "ذكر",
+          avatar: user.photoURL || DEFAULT_AVATAR, coverUrl: "",
+          bio: "مرحباً بكم في منصة العربيون", city: "العراق",
+          rank: user.uid === ADMIN_UID ? "المؤسس" : "عضو جديد",
+          points: 0, banned: false, createdAt: Date.now()
+        };
+
+        try {
+          const snapPromise = get(ref(db, "users/" + user.uid));
+          const timeoutPromise = new Promise((_, rej) => setTimeout(() => rej(new Error("timeout")), 3500));
+          const snap = await Promise.race([snapPromise, timeoutPromise]);
+
+          if (snap && snap.exists()) {
+            this.userProfile = snap.val();
+            if (user.uid === ADMIN_UID && !this.userProfile.rank) {
+              this.userProfile.rank = "المؤسس";
+              update(ref(db, "users/" + user.uid), { rank: "المؤسس" }).catch(() => {});
+            }
+          } else {
+            this.userProfile = defaultProfile;
+            set(ref(db, "users/" + user.uid), this.userProfile).catch(() => {});
+            this.sendWelcomeMessageFromAdmin(user.uid, fallbackName);
+          }
+        } catch (err) {
+          this.userProfile = this.userProfile || defaultProfile;
         }
-        if (this.userProfile.banned && user.uid !== ADMIN_UID) { alert("تم حظر هذا الحساب."); await this.logout(); return; }
-        const onRef = ref(db, "online/" + user.uid);
-        await set(onRef, { uid: user.uid, name: this.userProfile.name, avatar: this.userProfile.avatar, rank: this.userProfile.rank || "عضو", lastSeen: Date.now() });
-        onDisconnect(onRef).remove();
+
+        if (this.userProfile && this.userProfile.banned && user.uid !== ADMIN_UID) {
+          alert("تم حظر هذا الحساب."); await this.logout(); return;
+        }
+
+        // تحديث حالة الاتصال بشكل غير معطّل للصفحة حتى لو لم تُحدث قواعد الفايربيس بعد
+        try {
+          const onRef = ref(db, "online/" + user.uid);
+          set(onRef, { uid: user.uid, name: this.userProfile.name, avatar: this.userProfile.avatar, rank: this.userProfile.rank || "عضو", lastSeen: Date.now() }).catch(() => {});
+          onDisconnect(onRef).remove().catch(() => {});
+        } catch (e) {}
+
         onValue(ref(db, "users/" + user.uid), async (ls) => {
-          if (!ls.exists() && user.uid !== ADMIN_UID) { alert("تم حذف الحساب."); await this.logout(); return; }
           if (ls.exists()) {
             const up = ls.val();
             if (up.banned && user.uid !== ADMIN_UID) { alert("تم حظر الحساب."); await this.logout(); return; }
@@ -610,10 +645,16 @@ const ArabiyoonCore = {
             this.userProfile = up;
             if (changed) this.renderHeader("app");
           }
-        });
-        this.renderHeader("app"); this.renderBottomDock(); this.hideSplash();
+        }, () => {});
+
+        this.renderHeader("app");
+        this.renderBottomDock();
+        this.hideSplash();
         if (this.onReadyCallback) this.onReadyCallback(this.userProfile);
-      } else { if (pageType === "app") window.location.replace("sign-in.html"); }
+      } else {
+        this.hideSplash();
+        if (pageType === "app") window.location.replace("sign-in.html");
+      }
     });
   }
 };

@@ -1,5 +1,5 @@
 /* sw.js - مشغل تطبيق العربيون */
-const CACHE_NAME = "arabiyoon-silky-v4";
+const CACHE_NAME = "arabiyoon-silky-v5";
 const CORE_ASSETS = [
   "./", "./index.html", "./core.js", "./manifest.json", "./vip.html",
   "./leaderboard.html", "./sign-in.html", "./sign-up.html", "./chat.html",
